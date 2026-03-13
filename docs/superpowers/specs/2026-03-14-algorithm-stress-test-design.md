@@ -65,13 +65,13 @@ sloplang-test/
 |-----------|---------|
 | Red-Black Tree | `sortedcontainers` + manual RB-property checks |
 | B-Tree | Custom B-Tree implementation + `sortedcontainers` for validation |
-| Suffix Array | `pysuffix` or `suffix_trees` |
-| Tarjan's SCC | `networkx` |
+| Suffix Array | Built-in Python `sorted()` on suffixes for SA; Kasai's algorithm for LCP |
+| Tarjan's SCC | `networkx` (`strongly_connected_components` + `condensation` for topological ordering) |
 | A* Pathfinding | `networkx` or manual A* |
 | Delaunay Triangulation | `scipy.spatial.Delaunay` |
 | Union-Find | `networkx.utils.union_find` |
-| Edmonds' Blossom | `networkx.max_weight_matching` |
-| Ukkonen's Suffix Tree | `suffix_trees` |
+| Edmonds' Blossom | `networkx.max_weight_matching(G, maxcardinality=True)` |
+| Ukkonen's Suffix Tree | `suffix_trees` (STree) |
 
 ### Float Comparison
 
@@ -81,6 +81,10 @@ A* and Delaunay validators use epsilon = 1e-6 for float comparisons.
 
 - All inputs and outputs are **plain text files**
 - Sloplang implementations are **function-based** (not CLI). The main function reads input files, calls algorithm functions, writes output files.
+- Sloplang transpiles to Go. Each algorithm is compiled to a Go binary and invoked as: `./algorithm <input_file> <output_file>`
+- **Overlapping pattern matching**: COUNT operations count all occurrences including overlapping ones (e.g., `aa` in `aaaa` = 3)
+- **Empty/boundary output convention**: When an operation produces an empty result (empty INORDER, empty suffix array, empty LRS), output a blank line. For operations on empty structures (SEARCH on empty tree), normal TRUE/FALSE output applies.
+- **Error handling for invalid operations**: Operations on out-of-range elements (e.g., UNION on non-existent element) output `ERROR`. This applies to Union-Find and any algorithm where index bounds can be violated.
 
 ---
 
@@ -182,7 +186,7 @@ First line: `ORDER t`. Remaining: `INSERT <int>`, `DELETE <int>`, `SEARCH <int>`
 
 ### Validation: Semantic
 
-Validator replays operations with its own B-Tree and checks SEARCH/INORDER results.
+Validator replays operations with its own B-Tree and checks SEARCH/INORDER results. The validator does not enforce a specific predecessor vs. successor strategy for internal node deletion — it only checks observable output (SEARCH/INORDER correctness). Test inputs 12 and 13 are constructed with specific key configurations that force one strategy or the other, but validation remains semantic.
 
 ### Test Cases
 
@@ -232,9 +236,9 @@ First line: `BUILD <string>`. Remaining: `SEARCH <pattern>`, `COUNT <pattern>`.
 
 ### Output Format
 
-- After `BUILD`: two lines — suffix array as space-separated indices, then LCP array as space-separated values
-- `SEARCH <pattern>` → `TRUE` or `FALSE`
-- `COUNT <pattern>` → integer
+- After `BUILD`: two lines — suffix array as space-separated indices, then LCP array as space-separated values. LCP array has length `n` where `LCP[0] = 0` (Kasai convention). For empty string, output two blank lines.
+- `SEARCH <pattern>` → `TRUE` or `FALSE`. Empty pattern returns `TRUE`.
+- `COUNT <pattern>` → integer. Empty pattern returns `n` (length of string). Counts include overlapping occurrences.
 
 ### Validation: Exact
 
@@ -271,7 +275,7 @@ Suffix array and LCP array are unique. SEARCH/COUNT have unique answers.
 
 ### Problem Statement
 
-Given a directed graph, find all strongly connected components using Tarjan's algorithm. Output SCCs in reverse topological order, nodes sorted within each SCC.
+Given a directed graph, find all strongly connected components using Tarjan's algorithm. Output SCCs in topological order of the condensation DAG (if SCC A has an edge to SCC B, B appears before A), nodes sorted within each SCC.
 
 ### Input Format
 
@@ -290,7 +294,7 @@ First line: `NODES n` (0-indexed). Remaining: `EDGE u v` (directed).
 
 ### Output Format
 
-One SCC per line, nodes space-separated and sorted ascending. Lines in reverse topological order.
+One SCC per line, nodes space-separated and sorted ascending. Lines in topological order of the condensation DAG (sink SCCs first — if SCC A has an edge to SCC B, B appears before A).
 
 ```
 3 4 5
@@ -299,7 +303,7 @@ One SCC per line, nodes space-separated and sorted ascending. Lines in reverse t
 
 ### Validation: Exact (Canonical)
 
-SCCs sorted internally + topological order gives unique output. Validator uses `networkx.strongly_connected_components`.
+SCCs sorted internally + topological order gives unique output. Validator uses `networkx.strongly_connected_components` for SCC membership and `networkx.condensation` to build the condensation DAG for verifying topological order.
 
 ### Test Cases
 
@@ -352,8 +356,8 @@ Grid cells space-separated. Coordinates: `row col` (0-indexed).
 
 ### Output Format
 
-First line: total path cost (float, 6 decimal places).
-Remaining lines: path as `row col` coordinates, one per line, start to goal inclusive.
+First line: total path cost (float, 6 decimal places). For cost 0 (start = goal), output `0.000000`.
+Remaining lines: path as `row col` coordinates, one per line, start to goal inclusive. When start = goal, output a single coordinate line.
 If no path: `NO PATH`.
 
 ### Validation: Semantic
@@ -376,7 +380,7 @@ Validator checks:
 | 05 | Diagonal path, no obstacles | All diagonal moves |
 | 06 | Start surrounded by walls, no path | NO PATH |
 | 07 | Goal surrounded by walls, no path | NO PATH |
-| 08 | Start = goal | Cost 0, path is just start |
+| 08 | 10x10 grid with obstacles, start = goal | Cost 0, path is single coordinate (larger grid than test 01) |
 | 09 | Narrow corridor (1-cell wide) | Forces specific path |
 | 10 | Spiral maze | Long winding path |
 | 11 | Large open field (20x20, no walls) | Many equal-cost paths |
@@ -434,11 +438,11 @@ Reference: `scipy.spatial.Delaunay`.
 | 03 | 1 point | Degenerate — empty |
 | 04 | 0 points | Boundary — empty |
 | 05 | 4 points forming a square | 2 triangles |
-| 06 | 4 co-circular points | Ambiguous diagonal |
+| 06 | 4 co-circular points | Either diagonal valid — semantic validator accepts both |
 | 07 | 3 collinear points | Degenerate — empty |
 | 08 | 5 points, 3 collinear + 2 off-line | Collinearity within larger set |
 | 09 | All points collinear | Degenerate — empty |
-| 10 | Regular hexagon vertices | Symmetric, 6 triangles |
+| 10 | Regular hexagon vertices (6 points, no center) | Symmetric, 4 triangles |
 | 11 | 3x3 grid | Co-circular quads |
 | 12 | Point inside triangle of 3 others | 3 sub-triangles |
 | 13 | Very close points (near-duplicate, 1e-10) | Numerical stability |
@@ -447,7 +451,7 @@ Reference: `scipy.spatial.Delaunay`.
 | 16 | Random 50 points in unit square | Medium stress |
 | 17 | Convex polygon (10-gon) | Fan triangulation |
 | 18 | Cluster with one far outlier | Outlier handling |
-| 19 | Duplicate points | Degenerate handling |
+| 19 | Duplicate points | Implementation should deduplicate before triangulating; output based on deduplicated set |
 | 20 | 100 random float-coordinate points | Stress test |
 
 ---
@@ -496,11 +500,11 @@ CONNECTED and COUNT have unique correct answers.
 | 08 | Merge two components, recheck | TRUE |
 | 09 | Union all into one set | COUNT = 1 |
 | 10 | Interleaved UNION and COUNT | Count decreases correctly |
-| 11 | 0 elements | Boundary — COUNT = 0 |
+| 11 | 0 elements (ELEMENTS 0, then COUNT) | Boundary — COUNT = 0. No UNION/CONNECTED ops in this test. |
 | 12 | Large linear chain (100 elements) | Path compression stress |
 | 13 | Star pattern: union 0-1, 0-2, ..., 0-99 | Union by rank stress |
 | 14 | Two large components merged | Count drops by 1 |
-| 15 | CONNECTED on out-of-range element | Boundary |
+| 15 | CONNECTED on out-of-range element | Boundary — outputs ERROR |
 | 16 | Alternating union pattern | Merge trees of varying rank |
 | 17 | 1000 elements, random 500 unions, 200 queries | Medium stress |
 | 18 | All CONNECTED queries before any UNION | All FALSE |
@@ -537,7 +541,7 @@ Remaining: matched edges as `u v` with `u < v`, sorted lexicographically.
 ### Validation: Semantic
 
 Validator checks:
-1. Matching size equals maximum (via `networkx.max_weight_matching`)
+1. Matching size equals maximum (via `networkx.max_weight_matching(G, maxcardinality=True)`)
 2. No two edges share a vertex
 3. Every edge exists in input graph
 
