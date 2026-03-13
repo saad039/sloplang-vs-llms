@@ -84,7 +84,7 @@ A* and Delaunay validators use epsilon = 1e-6 for float comparisons.
 - Sloplang transpiles to Go. Each algorithm is compiled to a Go binary and invoked as: `./algorithm <input_file> <output_file>`
 - **Overlapping pattern matching**: COUNT operations count all occurrences including overlapping ones (e.g., `aa` in `aaaa` = 3)
 - **Empty/boundary output convention**: When an operation produces an empty result (empty INORDER, empty suffix array, empty LRS), output a blank line. For operations on empty structures (SEARCH on empty tree), normal TRUE/FALSE output applies.
-- **Error handling for invalid operations**: Operations on out-of-range elements (e.g., UNION on non-existent element) output `ERROR`. This applies to Union-Find and any algorithm where index bounds can be violated.
+- **Error handling for invalid operations**: Query operations on out-of-range elements (e.g., CONNECTED on non-existent element) output `ERROR`. Mutation operations on out-of-range elements (e.g., UNION on non-existent element) also output `ERROR` (exception to the normal no-output rule for mutations). This applies to Union-Find and any algorithm where index bounds can be violated.
 
 ---
 
@@ -596,9 +596,9 @@ First line: `BUILD <string>`. Remaining: `SEARCH <pattern>`, `COUNT <pattern>`, 
 ### Output Format
 
 - `SEARCH <pattern>` → `TRUE` or `FALSE`
-- `COUNT <pattern>` → integer
-- `LRS` → longest repeated substring (lexicographically smallest if tied)
-- `LCS <string2>` → longest common substring (lexicographically smallest if tied)
+- `COUNT <pattern>` → integer. Empty pattern returns `n` (length of string). Counts include overlapping occurrences.
+- `LRS` → longest repeated substring (lexicographically smallest if tied). Empty string if none.
+- `LCS <string2>` → longest common substring (lexicographically smallest if tied). Empty string if none.
 
 ### Validation: Exact (with lexicographic tie-breaking)
 
