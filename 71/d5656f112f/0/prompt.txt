@@ -1,0 +1,5 @@
+Now the implementation is complete. All of the solutions to algos are present in @solution_with_harness/. Now i want to run the test suite to evaluate them. Tests are present in @tests/. Now i want you to write me a script called results_with_harness.sh that runs all programs and feed them the input and outputs as required by @tasks and @CLAUDE.md. The result outputs must go in a directory called "actual_outputs_with_harness" in the relevant task directory. The script shoud output a file called "results_with_harness.log" in which it should have a section for each program. It first has its name and then status on compilation and then a report on all casees. Add a summary per program and an overall summary in the end of the file as well. The @tests/ directory contains all tests and docs has notes on test specs. Make a plan first
+
+---
+
+Can you update the validator script to access a cli argument for actual_output directory and use the provided value in case it's provided but fallback to actual_outputs in case none is provided. Make sure to add a log for what directory is being used.
