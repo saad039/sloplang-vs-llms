@@ -46,14 +46,27 @@ def float_eq(a, b, eps=1e-6):
     return abs(a - b) < eps
 
 
-def run_validator(algo_dir, validate_fn):
+def parse_actual_dir():
+    """Parse optional --actual-dir CLI argument, defaulting to 'actual_outputs'."""
+    import argparse
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--actual-dir", default="actual_outputs")
+    args, _ = parser.parse_known_args()
+    return args.actual_dir
+
+
+def run_validator(algo_dir, validate_fn, actual_dir_name=None):
     """Generic validator runner. validate_fn(input_path, expected_path, actual_path) -> (bool, str)."""
-    actual_dir = os.path.join(algo_dir, "actual_outputs")
+    if actual_dir_name is None:
+        actual_dir_name = "actual_outputs"
+    actual_dir = os.path.join(algo_dir, actual_dir_name)
     expected_dir = os.path.join(algo_dir, "expected_outputs")
     input_dir = os.path.join(algo_dir, "inputs")
 
+    print(f"  Using actual outputs dir: {actual_dir}")
+
     if not os.path.isdir(actual_dir):
-        print(f"No actual_outputs/ directory in {algo_dir}")
+        print(f"No {actual_dir_name}/ directory in {algo_dir}")
         return False
 
     all_passed = True

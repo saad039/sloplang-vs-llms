@@ -11,7 +11,7 @@ import numpy as np
 from scipy.spatial import ConvexHull
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from common import read_lines, run_validator
+from common import read_lines, run_validator, parse_actual_dir
 
 EPS = 1e-6
 
@@ -196,6 +196,7 @@ def validate(input_path, expected_path, actual_path):
 
 if __name__ == "__main__":
     algo_dir = os.path.dirname(os.path.abspath(__file__))
+    actual_dir_name = parse_actual_dir()
     print("Delaunay Triangulation Validation:")
-    passed = run_validator(algo_dir, validate)
+    passed = run_validator(algo_dir, validate, actual_dir_name=actual_dir_name)
     sys.exit(0 if passed else 1)
