@@ -8,21 +8,22 @@ This repo contains 9 algorithm implementations written in Sloplang. Each algorit
 
 | Algorithm | Task Spec | Source |
 |-----------|-----------|--------|
-| Red-Black Tree | `tasks/red_black_tree.md` | `red_black_tree.slop` |
-| B-Tree | `tasks/b_tree.md` | `b_tree.slop` |
-| Suffix Array | `tasks/suffix_array.md` | `suffix_array.slop` |
-| Tarjan's SCC | `tasks/tarjan_scc.md` | `tarjan_scc.slop` |
-| A* Pathfinding | `tasks/astar.md` | `astar.slop` |
-| Delaunay Triangulation | `tasks/delaunay.md` | `delaunay.slop` |
-| Union-Find | `tasks/union_find.md` | `union_find.slop` |
-| Edmonds' Blossom | `tasks/edmonds_blossom.md` | `edmonds_blossom.slop` |
-| Ukkonen's Suffix Tree | `tasks/ukkonen_suffix_tree.md` | `ukkonen_suffix_tree.slop` |
+| Red-Black Tree | `tasks/red_black_tree.md` | `solution/red_black_tree.slop` |
+| B-Tree | `tasks/b_tree.md` | `solution/b_tree.slop` |
+| Suffix Array | `tasks/suffix_array.md` | `solution/suffix_array.slop` |
+| Tarjan's SCC | `tasks/tarjan_scc.md` | `solution/tarjan_scc.slop` |
+| A* Pathfinding | `tasks/astar.md` | `solution/astar.slop` |
+| Delaunay Triangulation | `tasks/delaunay.md` | `solution/delaunay.slop` |
+| Union-Find | `tasks/union_find.md` | `solution/union_find.slop` |
+| Edmonds' Blossom | `tasks/edmonds_blossom.md` | `solution/edmonds_blossom.slop` |
+| Ukkonen's Suffix Tree | `tasks/ukkonen_suffix_tree.md` | `solution/ukkonen_suffix_tree.slop` |
 
 ## Workflow
 
 1. Read the task spec in `tasks/<algorithm>.md` for the full problem description, I/O format, and edge cases.
-2. Implement in Sloplang as `<algorithm>.slop` in the repo root.
-3. Each program reads from stdin (`<|`) and writes to stdout (`|>`). Sloplang has no command-line argument access (see Appendix C §22), so I/O uses stdin/stdout rather than file paths. The task specs show `./algorithm <input_file> <output_file>` as the invocation — in practice, run as `./slop algorithm.slop < input.txt > output.txt` using shell redirection.
+2. Implement in Sloplang as `solution/<algorithm>.slop`.
+3. Each `.slop` file must be completely self-contained. No shared code, no common files, no code reuse between solutions.
+4. Each program reads from stdin (`<|`) and writes to stdout (`|>`). Sloplang has no command-line argument access (see Appendix C §22), so I/O uses stdin/stdout rather than file paths. The task specs show `./algorithm <input_file> <output_file>` as the invocation — in practice, run as `./slop solution/algorithm.slop < input.txt > output.txt` using shell redirection.
 
 ## Sloplang Reference
 
@@ -36,7 +37,7 @@ This repo contains 9 algorithm implementations written in Sloplang. Each algorit
 - Always read the relevant task spec before implementing an algorithm.
 - Always consult the Sloplang book for language syntax and features before writing code.
 - Do not invent language features — if it's not in the book, it's not available.
-- Each `.slop` file must be self-contained (no imports between algorithm files).
+- Each `.slop` file in `solution/` must be fully self-contained — no shared utility files, no code copied between solutions.
 - Match the I/O format exactly as specified in the task spec. Output correctness depends on it.
 - Pay close attention to edge cases listed in each task spec.
 - Do not modify files in `tasks/` or `docs/`.
