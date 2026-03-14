@@ -1,0 +1,505 @@
+// Delaunay Triangulation - Bowyer-Watson Algorithm
+// Reads points from stdin, outputs triangles to stdout
+
+// ============================================================
+// Helper functions
+// ============================================================
+
+fn abs_float(x) {
+    if x < [0.0] { <- -x }
+    <- x
+}
+
+fn min_float(a, b) {
+    if a < b { <- a }
+    <- b
+}
+
+fn max_float(a, b) {
+    if a > b { <- a }
+    <- b
+}
+
+fn orient2d(ax, ay, bx, by, cx, cy) {
+    <- (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+}
+
+fn incircle(ax, ay, bx, by, cx, cy, dx, dy) {
+    adx = ax - dx
+    ady = ay - dy
+    bdx = bx - dx
+    bdy = by - dy
+    cdx = cx - dx
+    cdy = cy - dy
+    abdet = adx * bdy - bdx * ady
+    bcdet = bdx * cdy - cdx * bdy
+    cadet = cdx * ady - adx * cdy
+    alift = adx * adx + ady * ady
+    blift = bdx * bdx + bdy * bdy
+    clift = cdx * cdx + cdy * cdy
+    <- alift * bcdet + blift * cadet + clift * abdet
+}
+
+fn sort3(a, b, c) {
+    tmp = [0]
+    if a > b {
+        tmp = a
+        a = b
+        b = tmp
+    }
+    if b > c {
+        tmp = b
+        b = c
+        c = tmp
+    }
+    if a > b {
+        tmp = a
+        a = b
+        b = tmp
+    }
+    res = []
+    res << a
+    res << b
+    res << c
+    <- res
+}
+
+hdr_line, hdr_err = <|
+if hdr_err != [0] {
+    |> "\n"
+    exit([0])
+}
+
+hdr_parts = split(hdr_line, " ")
+n_val, n_err = to_num(hdr_parts@1)
+if n_err != [0] {
+    |> "\n"
+    exit([0])
+}
+n = n_val
+
+px = []
+py = []
+orig_idx = [0]
+for {
+    if orig_idx >= n { break }
+    pt_line, pt_err = <|
+    if pt_err != [0] { break }
+    pt_parts = split(pt_line, " ")
+    xv, xe = to_num(pt_parts@0)
+    yv, ye = to_num(pt_parts@1)
+    xv = to_float(xv)
+    yv = to_float(yv)
+    px << xv
+    py << yv
+    orig_idx = orig_idx + [1]
+}
+
+num_points = #px
+
+if num_points < [3] {
+    |> "\n"
+    exit([0])
+}
+
+unique_map = []
+unique_px = []
+unique_py = []
+unique_count = [0]
+
+i = [0]
+for {
+    if i >= num_points { break }
+    xi = px$i
+    yi = py$i
+    found = []
+    found_idx = [0]
+    j = [0]
+    for {
+        if j >= i { break }
+        xj = px$j
+        yj = py$j
+        dx = abs_float(xi - xj)
+        dy = abs_float(yi - yj)
+        if dx < [1e-12] {
+            if dy < [1e-12] {
+                found = [1]
+                found_idx = unique_map$j
+                break
+            }
+        }
+        j = j + [1]
+    }
+    if found == [1] {
+        unique_map << found_idx
+    } else {
+        unique_map << unique_count
+        unique_px << xi
+        unique_py << yi
+        unique_count = unique_count + [1]
+    }
+    i = i + [1]
+}
+
+num_unique = unique_count
+
+if num_unique < [3] {
+    |> "\n"
+    exit([0])
+}
+
+all_collinear = [1]
+ci = [2]
+for {
+    if ci >= num_unique { break }
+    orient_val = orient2d(unique_px@0, unique_py@0, unique_px@1, unique_py@1, unique_px$ci, unique_py$ci)
+    if abs_float(orient_val) > [1e-10] {
+        all_collinear = []
+        break
+    }
+    ci = ci + [1]
+}
+
+if all_collinear == [1] {
+    |> "\n"
+    exit([0])
+}
+
+min_x = unique_px@0
+max_x = unique_px@0
+min_y = unique_py@0
+max_y = unique_py@0
+
+bi = [1]
+for {
+    if bi >= num_unique { break }
+    bxi = unique_px$bi
+    byi = unique_py$bi
+    min_x = min_float(min_x, bxi)
+    max_x = max_float(max_x, bxi)
+    min_y = min_float(min_y, byi)
+    max_y = max_float(max_y, byi)
+    bi = bi + [1]
+}
+
+dx_range = max_x - min_x
+dy_range = max_y - min_y
+dmax = max_float(dx_range, dy_range)
+mid_x = (min_x + max_x) / [2.0]
+mid_y = (min_y + max_y) / [2.0]
+
+st_margin = dmax * [20.0] + [1.0]
+st0x = mid_x - st_margin
+st0y = mid_y - st_margin
+st1x = mid_x + st_margin
+st1y = mid_y - st_margin
+st2x = mid_x
+st2y = mid_y + st_margin * [2.0]
+
+all_px = []
+all_py = []
+api = [0]
+for {
+    if api >= num_unique { break }
+    all_px << unique_px$api
+    all_py << unique_py$api
+    api = api + [1]
+}
+all_px << st0x
+all_py << st0y
+all_px << st1x
+all_py << st1y
+all_px << st2x
+all_py << st2y
+
+st_i0 = num_unique
+st_i1 = num_unique + [1]
+st_i2 = num_unique + [2]
+
+tri_a = []
+tri_b = []
+tri_c = []
+tri_a << st_i0
+tri_b << st_i1
+tri_c << st_i2
+
+ba = [0]
+bb = [0]
+bc = [0]
+ea = []
+eb = []
+e1 = [0]
+e2 = [0]
+tmp_e = [0]
+shared = []
+ja = [0]
+jb = [0]
+jc = [0]
+je1 = [0]
+je2 = [0]
+tmp_je = [0]
+rm_tmp = [0]
+
+pi = [0]
+for {
+    if pi >= num_unique { break }
+    ptx = all_px$pi
+    pty = all_py$pi
+    bad_indices = []
+    num_tri = #tri_a
+    ti = [0]
+    for {
+        if ti >= num_tri { break }
+        ta = tri_a$ti
+        tb = tri_b$ti
+        tc = tri_c$ti
+        ax = all_px$ta
+        ay = all_py$ta
+        bx = all_px$tb
+        by = all_py$tb
+        cx = all_px$tc
+        cy = all_py$tc
+        orient_v = orient2d(ax, ay, bx, by, cx, cy)
+        ic = incircle(ax, ay, bx, by, cx, cy, ptx, pty)
+        is_bad = []
+        if orient_v > [0.0] {
+            if ic > -[1e-10] {
+                is_bad = [1]
+            }
+        } else {
+            if orient_v < [0.0] {
+                if ic < [1e-10] {
+                    is_bad = [1]
+                }
+            }
+        }
+        if is_bad == [1] {
+            bad_indices << ti
+        }
+        ti = ti + [1]
+    }
+    edge_a = []
+    edge_b = []
+    for bad_i in bad_indices {
+        ba = tri_a$bad_i
+        bb = tri_b$bad_i
+        bc = tri_c$bad_i
+        ea = []
+        ea << ba
+        ea << bb
+        ea << ba
+        eb = []
+        eb << bb
+        eb << bc
+        eb << bc
+        ei = [0]
+        for {
+            if ei >= [3] { break }
+            e1 = ea$ei
+            e2 = eb$ei
+            tmp_e = [0]
+            if e1 > e2 {
+                tmp_e = e1
+                e1 = e2
+                e2 = tmp_e
+            }
+            shared = []
+            for bad_j in bad_indices {
+                if bad_j != bad_i {
+                    ja = tri_a$bad_j
+                    jb = tri_b$bad_j
+                    jc = tri_c$bad_j
+                    je1 = ja
+                    je2 = jb
+                    if je1 > je2 {
+                        tmp_je = je1
+                        je1 = je2
+                        je2 = tmp_je
+                    }
+                    if je1 == e1 {
+                        if je2 == e2 {
+                            shared = [1]
+                        }
+                    }
+                    if shared != [1] {
+                        je1 = jb
+                        je2 = jc
+                        if je1 > je2 {
+                            tmp_je = je1
+                            je1 = je2
+                            je2 = tmp_je
+                        }
+                        if je1 == e1 {
+                            if je2 == e2 {
+                                shared = [1]
+                            }
+                        }
+                    }
+                    if shared != [1] {
+                        je1 = ja
+                        je2 = jc
+                        if je1 > je2 {
+                            tmp_je = je1
+                            je1 = je2
+                            je2 = tmp_je
+                        }
+                        if je1 == e1 {
+                            if je2 == e2 {
+                                shared = [1]
+                            }
+                        }
+                    }
+                    if shared == [1] { break }
+                }
+            }
+            if shared != [1] {
+                edge_a << ea$ei
+                edge_b << eb$ei
+            }
+            ei = ei + [1]
+        }
+    }
+    num_bad = #bad_indices
+    rbi = num_bad - [1]
+    for {
+        if rbi < [0] { break }
+        rm_idx = bad_indices$rbi
+        rm_tmp = tri_a ~@ rm_idx
+        rm_tmp = tri_b ~@ rm_idx
+        rm_tmp = tri_c ~@ rm_idx
+        rbi = rbi - [1]
+    }
+    num_edges = #edge_a
+    nei = [0]
+    for {
+        if nei >= num_edges { break }
+        tri_a << edge_a$nei
+        tri_b << edge_b$nei
+        tri_c << pi
+        nei = nei + [1]
+    }
+    pi = pi + [1]
+}
+
+result_a = []
+result_b = []
+result_c = []
+num_final = #tri_a
+fi = [0]
+for {
+    if fi >= num_final { break }
+    fa = tri_a$fi
+    fb = tri_b$fi
+    fc = tri_c$fi
+    is_super = []
+    if fa >= num_unique { is_super = [1] }
+    if is_super != [1] {
+        if fb >= num_unique { is_super = [1] }
+    }
+    if is_super != [1] {
+        if fc >= num_unique { is_super = [1] }
+    }
+    if is_super != [1] {
+        result_a << fa
+        result_b << fb
+        result_c << fc
+    }
+    fi = fi + [1]
+}
+
+rev_map = []
+rmi = [0]
+for {
+    if rmi >= num_points { break }
+    um = unique_map$rmi
+    rm_len = #rev_map
+    if um >= rm_len {
+        for {
+            rm_len2 = #rev_map
+            if rm_len2 > um { break }
+            rev_map << [-1]
+        }
+    }
+    cur = rev_map$um
+    if cur == [-1] {
+        rev_map$um = rmi
+    }
+    rmi = rmi + [1]
+}
+
+out_tris = []
+num_result = #result_a
+oi = [0]
+for {
+    if oi >= num_result { break }
+    ra = result_a$oi
+    rb = result_b$oi
+    rc = result_c$oi
+    oa = rev_map$ra
+    ob = rev_map$rb
+    oc = rev_map$rc
+    sorted = sort3(oa, ob, oc)
+    out_tris <<< sorted
+    oi = oi + [1]
+}
+
+num_out = #out_tris
+ta_sort = []
+tb_sort = []
+do_swap = []
+tmp_tri = []
+si = [0]
+for {
+    if si >= num_out - [1] { break }
+    sj = [0]
+    limit = num_out - [1] - si
+    for {
+        if sj >= limit { break }
+        sj1 = sj + [1]
+        ta_sort = out_tris$sj
+        tb_sort = out_tris$sj1
+        do_swap = []
+        if ta_sort@0 > tb_sort@0 {
+            do_swap = [1]
+        } else {
+            if ta_sort@0 == tb_sort@0 {
+                if ta_sort@1 > tb_sort@1 {
+                    do_swap = [1]
+                } else {
+                    if ta_sort@1 == tb_sort@1 {
+                        if ta_sort@2 > tb_sort@2 {
+                            do_swap = [1]
+                        }
+                    }
+                }
+            }
+        }
+        if do_swap == [1] {
+            tmp_tri = out_tris$sj
+            out_tris$sj = out_tris$sj1
+            out_tris$sj1 = tmp_tri
+        }
+        sj = sj + [1]
+    }
+    si = si + [1]
+}
+
+if num_out == [0] {
+    |> "\n"
+} else {
+    wi = [0]
+    for {
+        if wi >= num_out { break }
+        tri_out = out_tris$wi
+        i0 = to_float(tri_out@0)
+        i1 = to_float(tri_out@1)
+        i2 = to_float(tri_out@2)
+        |> fmt_float(i0, [0])
+        |> " "
+        |> fmt_float(i1, [0])
+        |> " "
+        |> fmt_float(i2, [0])
+        |> "\n"
+        wi = wi + [1]
+    }
+}

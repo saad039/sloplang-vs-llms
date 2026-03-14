@@ -1,0 +1,111 @@
+// Union-Find (Disjoint Set Union) with path compression and union by rank
+
+par = []
+rnk = []
+n = [0]
+num_sets = [0]
+
+fn find(x) {
+    // iterative path compression: find root, then flatten
+    root = x
+    for {
+        p = par$root
+        if p == root { break }
+        root = p
+    }
+    // path compression: set all on path to root
+    cur = x
+    for {
+        if cur == root { break }
+        nxt = par$cur
+        par$cur = root
+        cur = nxt
+    }
+    <- root
+}
+
+fn union_sets(x, y) {
+    rx = find(x)
+    ry = find(y)
+    if rx == ry { <- [0] }
+    // union by rank
+    rank_x = rnk$rx
+    rank_y = rnk$ry
+    if rank_x < rank_y {
+        par$rx = ry
+    } else {
+        if rank_x > rank_y {
+            par$ry = rx
+        } else {
+            par$ry = rx
+            rnk$rx = rank_x + [1]
+        }
+    }
+    num_sets = num_sets - [1]
+    <- [1]
+}
+
+fn in_range(x) {
+    if x < [0] { <- false }
+    if x >= n { <- false }
+    <- true
+}
+
+// Read ELEMENTS line
+line, err = <|
+parts = split(line, " ")
+nval, nerr = to_num(parts@1)
+n = nval
+num_sets = n
+
+// Initialize parent and rank arrays
+i = [0]
+for {
+    if i >= n { break }
+    par << i
+    rnk << [0]
+    i = i + [1]
+}
+
+// Process operations
+xval = [0]
+yval = [0]
+xerr = [0]
+yerr = [0]
+line, err = <|
+for {
+    if err != [0] { break }
+    parts = split(line, " ")
+    op = parts@0
+
+    if op == "UNION" {
+        xval, xerr = to_num(parts@1)
+        yval, yerr = to_num(parts@2)
+        if in_range(xval) && in_range(yval) {
+            dummy = union_sets(xval, yval)
+        } else {
+            |> "ERROR\n"
+        }
+    } else {
+        if op == "CONNECTED" {
+            xval, xerr = to_num(parts@1)
+            yval, yerr = to_num(parts@2)
+            if in_range(xval) && in_range(yval) {
+                if find(xval) == find(yval) {
+                    |> "TRUE\n"
+                } else {
+                    |> "FALSE\n"
+                }
+            } else {
+                |> "ERROR\n"
+            }
+        } else {
+            if op == "COUNT" {
+                |> fmt_float(to_float(num_sets), [0])
+                |> "\n"
+            }
+        }
+    }
+
+    line, err = <|
+}

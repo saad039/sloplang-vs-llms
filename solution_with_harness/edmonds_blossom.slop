@@ -1,0 +1,311 @@
+// Edmonds' Blossom Algorithm for Maximum Matching in General Graphs
+
+num_nodes = [0]
+adj = []
+match_arr = []
+
+fn find_base(base, u) {
+    // find the base of the blossom containing u
+    for {
+        if base$u == u { break }
+        u = base$u
+    }
+    <- u
+}
+
+fn lca(root_arr, par, u, v) {
+    // find lowest common ancestor in the BFS tree
+    used = []
+    i = [0]
+    for {
+        if i >= num_nodes { break }
+        used << [0]
+        i = i + [1]
+    }
+    // trace u up
+    cu = u
+    for {
+        used$cu = [1]
+        if root_arr$cu == cu { break }
+        cu = par$cu
+    }
+    // trace v up until we hit a visited node
+    cv = v
+    for {
+        if used$cv == [1] { <- cv }
+        cv = par$cv
+    }
+    <- cv
+}
+
+fn contract_blossom(base, blossom, par, in_queue, queue, u, v, b) {
+    bx = [0]
+    bxm = [0]
+    bm2 = [0]
+    bi = [0]
+    // mark blossom vertices and add to queue
+    x = u
+    for {
+        bx = find_base(base, x)
+        if bx == b { break }
+        blossom$bx = [1]
+        bxm = match_arr$bx
+        bm2 = find_base(base, bxm)
+        blossom$bm2 = [1]
+        x = par$bm2
+    }
+    x = v
+    for {
+        bx = find_base(base, x)
+        if bx == b { break }
+        blossom$bx = [1]
+        bxm = match_arr$bx
+        bm2 = find_base(base, bxm)
+        blossom$bm2 = [1]
+        x = par$bm2
+    }
+    // update base and queue
+    i = [0]
+    for {
+        if i >= num_nodes { break }
+        if blossom$i == [1] {
+            bi = find_base(base, i)
+            base$bi = b
+            base$i = b
+            if in_queue$i == [0] {
+                in_queue$i = [1]
+                queue << i
+            }
+        }
+        i = i + [1]
+    }
+    <- [0]
+}
+
+fn find_augmenting_path(src) {
+    // BFS to find augmenting path from exposed vertex src
+    // Returns: path as array, or empty array if no augmenting path
+    par = []
+    base = []
+    in_queue = []
+    used = []
+    i = [0]
+    for {
+        if i >= num_nodes { break }
+        par << [-1]
+        base << i
+        in_queue << [0]
+        used << [0]
+        i = i + [1]
+    }
+    used$src = [1]
+    in_queue$src = [1]
+    queue = [src]
+    qi = [0]
+    found = [-1]
+    blossom = []
+    bx = [0]
+    bxm = [0]
+    bm2 = [0]
+    root_arr = []
+
+    for {
+        if qi >= #queue { break }
+        u = queue$qi
+        qi = qi + [1]
+
+        nbrs = adj$u
+        for v in nbrs {
+            bu = find_base(base, u)
+            bv = find_base(base, v)
+            if bu == bv {
+                // same blossom, skip
+            } else {
+                if used$v == [0] {
+                    // v not visited
+                    used$v = [1]
+                    par$v = u
+                    mv = match_arr$v
+                    if mv == [-1] {
+                        // found augmenting path, trace back
+                        found = v
+                        break
+                    } else {
+                        // v is matched, add mate to queue
+                        used$mv = [1]
+                        in_queue$mv = [1]
+                        par$mv = v
+                        queue << mv
+                    }
+                } else {
+                    // v already visited - potential blossom
+                    // need to check if v is in the queue (even level = outer vertex)
+                    if in_queue$v == [1] {
+                        // blossom detected
+                        // build root_arr for LCA
+                        root_arr = []
+                        i = [0]
+                        for {
+                            if i >= num_nodes { break }
+                            root_arr << i
+                            i = i + [1]
+                        }
+                        b = lca(root_arr, par, u, v)
+                        blossom = []
+                        i = [0]
+                        for {
+                            if i >= num_nodes { break }
+                            blossom << [0]
+                            i = i + [1]
+                        }
+                        d = contract_blossom(base, blossom, par, in_queue, queue, u, v, b)
+                    }
+                }
+            }
+        }
+        if found != [-1] { break }
+    }
+
+    // build path
+    path = []
+    if found == [-1] { <- path }
+    cur = found
+    for {
+        if cur == [-1] { break }
+        path << cur
+        if cur == src { break }
+        p = par$cur
+        path << p
+        cur = match_arr$p
+    }
+    <- path
+}
+
+fn augment(path) {
+    plen = #path
+    i = [0]
+    for {
+        if i >= plen { break }
+        u = path$i
+        ni = i + [1]
+        v = path$ni
+        match_arr$u = v
+        match_arr$v = u
+        i = i + [2]
+    }
+    <- [0]
+}
+
+fn sort_edges(edges) {
+    // insertion sort on pairs [u, v]
+    elen = #edges
+    i = [1]
+    for {
+        if i >= elen { break }
+        key = edges$i
+        j = i - [1]
+        for {
+            if j < [0] { break }
+            ej = edges$j
+            // compare: ej@0 vs key@0, then ej@1 vs key@1
+            e0 = ej@0
+            k0 = key@0
+            if e0 < k0 { break }
+            if e0 == k0 {
+                e1 = ej@1
+                k1 = key@1
+                if e1 <= k1 { break }
+            }
+            nj = j + [1]
+            edges$nj = ej
+            j = j - [1]
+        }
+        nj = j + [1]
+        edges$nj = key
+        i = i + [1]
+    }
+    <- edges
+}
+
+// Pre-declare variables
+d = [0]
+nbrs = []
+nj = [0]
+
+// Parse input
+line, err = <|
+parts = split(line, " ")
+nval, nerr = to_num(parts@1)
+num_nodes = nval
+
+// Initialize adjacency and match arrays
+i = [0]
+for {
+    if i >= num_nodes { break }
+    adj <<< []
+    match_arr << [-1]
+    i = i + [1]
+}
+
+// Read edges
+line, err = <|
+for {
+    if err != [0] { break }
+    parts = split(line, " ")
+    uval, uerr = to_num(parts@1)
+    vval, verr = to_num(parts@2)
+    // undirected: add both directions
+    u_adj = adj$uval
+    u_adj << vval
+    v_adj = adj$vval
+    v_adj << uval
+    line, err = <|
+}
+
+// Find maximum matching
+for {
+    found_aug = false
+    i = [0]
+    for {
+        if i >= num_nodes { break }
+        if match_arr$i == [-1] {
+            path = find_augmenting_path(i)
+            if #path > [0] {
+                d = augment(path)
+                found_aug = true
+                break
+            }
+        }
+        i = i + [1]
+    }
+    if !found_aug { break }
+}
+
+// Collect matching edges
+matching = []
+matching_size = [0]
+i = [0]
+for {
+    if i >= num_nodes { break }
+    mi = match_arr$i
+    if mi != [-1] && i < mi {
+        matching <<< [i, mi]
+        matching_size = matching_size + [1]
+    }
+    i = i + [1]
+}
+
+// Sort edges
+matching = sort_edges(matching)
+
+// Output
+|> fmt_float(to_float(matching_size), [0])
+|> "\n"
+for edge in matching {
+    u = edge@0
+    v = edge@1
+    |> fmt_float(to_float(u), [0])
+    |> " "
+    |> fmt_float(to_float(v), [0])
+    |> "\n"
+}

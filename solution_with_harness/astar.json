@@ -1,0 +1,13 @@
+{
+  "algorithm": "astar",
+  "description": "A* pathfinding on 2D grid with 8-directional movement, Euclidean heuristic, no corner-cutting",
+  "steps": [
+    { "step": "Parse grid, start, goal from stdin", "done": true },
+    { "step": "Implement min-heap priority queue for open set", "done": true },
+    { "step": "Implement A* with 8-directional neighbors and corner-cutting check", "done": true },
+    { "step": "Path reconstruction and output with 6 decimal places", "done": true },
+    { "step": "Handle edge cases: start=goal, blocked, no path", "done": true },
+    { "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases", "done": true }
+  ],
+  "passes": true
+}

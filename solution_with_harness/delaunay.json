@@ -1,0 +1,47 @@
+{
+  "algorithm": "delaunay_triangulation",
+  "description": "Computes Delaunay triangulation of 2D points using Bowyer-Watson incremental insertion algorithm",
+  "steps": [
+    {
+      "step": "Parse input: read POINTS header and n point coordinates, store as parallel float64 arrays px, py",
+      "done": true
+    },
+    {
+      "step": "Deduplicate points: track first-occurrence indices, build unique point arrays and index mapping",
+      "done": true
+    },
+    {
+      "step": "Handle degenerate cases: fewer than 3 unique points or all points collinear -> output blank line",
+      "done": true
+    },
+    {
+      "step": "Create super-triangle large enough to contain all points",
+      "done": true
+    },
+    {
+      "step": "Implement circumcircle containment test using determinant-based in-circle test",
+      "done": true
+    },
+    {
+      "step": "Implement Bowyer-Watson algorithm: for each point, find bad triangles, compute polygon hole boundary, re-triangulate",
+      "done": true
+    },
+    {
+      "step": "Remove triangles sharing vertices with super-triangle",
+      "done": true
+    },
+    {
+      "step": "Map triangle vertex indices back to original input indices, sort within triangles and sort triangles lexicographically",
+      "done": true
+    },
+    {
+      "step": "Output formatted triangles, one per line with space-separated indices",
+      "done": true
+    },
+    {
+      "step": "Review code against Sloplang book \u2014 verify syntax, operators, control flow, and edge cases",
+      "done": true
+    }
+  ],
+  "passes": true
+}

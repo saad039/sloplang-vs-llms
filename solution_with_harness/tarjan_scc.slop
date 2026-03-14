@@ -1,0 +1,337 @@
+// Tarjan's Strongly Connected Components - iterative DFS
+
+// Globals
+num_nodes = [0]
+// adjacency list: adj_list is array of arrays, adj_list$i = neighbors of i
+adj_list = []
+
+// Tarjan state
+disc = []
+low = []
+on_stack = []
+stk = []
+timer = [0]
+scc_id = []
+scc_list = []
+num_sccs = [0]
+
+fn min_val(a, b) {
+    if a < b { <- a }
+    <- b
+}
+
+fn tarjan_iterative() {
+    // call_stack stores [node, neighbor_index] pairs as nested arrays
+    call_stack = []
+
+    start = [0]
+    for {
+        if start >= num_nodes { break }
+        d = disc$start
+        if d != [-1] {
+            start = start + [1]
+        } else {
+            // Initialize DFS from start
+            w = [0]
+            disc$start = timer
+            low$start = timer
+            timer = timer + [1]
+            on_stack$start = [1]
+            stk << start
+            call_stack = []
+            call_stack <<< [start, [0]]
+
+            for {
+                if #call_stack == [0] { break }
+
+                // peek top of call_stack
+                cs_len = #call_stack
+                top_idx = cs_len - [1]
+                frame = call_stack$top_idx
+                v = frame@0
+                ni = frame@1
+
+                neighbors = adj_list$v
+                n_len = #neighbors
+
+                if ni >= n_len {
+                    // done with v's neighbors
+                    dummy = >>call_stack
+
+                    // check if v is root of SCC
+                    lv = low$v
+                    dv = disc$v
+                    if lv == dv {
+                        // pop SCC from stack
+                        scc = []
+                        for {
+                            w = >>stk
+                            on_stack$w = [0]
+                            scc_id$w = num_sccs
+                            scc << w
+                            if w == v { break }
+                        }
+                        scc_list <<< scc
+                        num_sccs = num_sccs + [1]
+                    }
+
+                    // update parent's low
+                    cs_len2 = #call_stack
+                    if cs_len2 > [0] {
+                        par_idx = cs_len2 - [1]
+                        par_frame = call_stack$par_idx
+                        par_v = par_frame@0
+                        par_low = low$par_v
+                        child_low = low$v
+                        low$par_v = min_val(par_low, child_low)
+                    }
+                } else {
+                    // process neighbor ni
+                    w = neighbors$ni
+                    // advance ni in frame
+                    new_ni = ni + [1]
+                    // update frame in call_stack - replace top
+                    call_stack$top_idx = [v, new_ni]
+
+                    dw = disc$w
+                    if dw == [-1] {
+                        // unvisited, push
+                        disc$w = timer
+                        low$w = timer
+                        timer = timer + [1]
+                        on_stack$w = [1]
+                        stk << w
+                        call_stack <<< [w, [0]]
+                    } else {
+                        ow = on_stack$w
+                        if ow == [1] {
+                            cur_low = low$v
+                            low$v = min_val(cur_low, dw)
+                        }
+                    }
+                }
+            }
+
+            start = start + [1]
+        }
+    }
+    <- [0]
+}
+
+fn sort_arr(arr) {
+    // simple insertion sort for small arrays
+    nj = [0]
+    len = #arr
+    i = [1]
+    for {
+        if i >= len { break }
+        key = arr$i
+        j = i - [1]
+        for {
+            if j < [0] { break }
+            aj = arr$j
+            if aj <= key { break }
+            nj = j + [1]
+            arr$nj = aj
+            j = j - [1]
+        }
+        nj = j + [1]
+        arr$nj = key
+        i = i + [1]
+    }
+    <- arr
+}
+
+// Pre-declare variables used inside loops/if blocks
+neighbors = []
+scc = []
+nbrs = []
+rev_nbrs = []
+od = [0]
+
+// --- Parse input ---
+line, err = <|
+parts = split(line, " ")
+nval, nerr = to_num(parts@1)
+num_nodes = nval
+
+if num_nodes == [0] {
+    exit([0])
+}
+
+// Initialize arrays
+i = [0]
+for {
+    if i >= num_nodes { break }
+    disc << [-1]
+    low << [-1]
+    on_stack << [0]
+    scc_id << [-1]
+    adj_list <<< []
+    i = i + [1]
+}
+
+// Read edges
+line, err = <|
+for {
+    if err != [0] { break }
+    parts = split(line, " ")
+    uval, uerr = to_num(parts@1)
+    vval, verr = to_num(parts@2)
+    // add directed edge u -> v
+    neighbors = adj_list$uval
+    neighbors << vval
+    line, err = <|
+}
+
+// Run Tarjan's
+dummy = tarjan_iterative()
+
+// Sort nodes within each SCC
+si = [0]
+for {
+    if si >= num_sccs { break }
+    scc = scc_list$si
+    scc = sort_arr(scc)
+    si = si + [1]
+}
+
+// Build condensation DAG
+// in-degree of each SCC in condensation
+cond_indeg = []
+// adjacency list of condensation: cond_adj$i = neighbors of SCC i
+cond_adj = []
+si = [0]
+for {
+    if si >= num_sccs { break }
+    cond_indeg << [0]
+    cond_adj <<< []
+    si = si + [1]
+}
+
+// For each edge in original graph, if cross-SCC, add to condensation
+// Track added edges to avoid duplicates using a set
+cond_edges_seen = []
+i = [0]
+for {
+    if i >= num_nodes { break }
+    si_from = scc_id$i
+    neighbors = adj_list$i
+    for nb in neighbors {
+        si_to = scc_id$nb
+        if si_from != si_to {
+            // encode edge as single value for dedup
+            edge_key = si_from * num_sccs + si_to
+            if !(cond_edges_seen ?? edge_key) {
+                cond_edges_seen << edge_key
+                nbrs = cond_adj$si_from
+                nbrs << si_to
+                cur_deg = cond_indeg$si_to
+                cond_indeg$si_to = cur_deg + [1]
+            }
+        }
+    }
+    i = i + [1]
+}
+
+// Get smallest node in each SCC for tie-breaking
+scc_min = []
+si = [0]
+for {
+    if si >= num_sccs { break }
+    scc = scc_list$si
+    scc_min << scc@0
+    si = si + [1]
+}
+
+// Reverse topological sort (sinks first) using Kahn's on reversed condensation
+// Actually we need sinks first. Sinks have out-degree 0 in condensation.
+// Build reverse condensation: reverse all edges, then topo sort, that gives sinks first.
+// Or: do Kahn's on the reversed graph (use out-degree-0 as starting points)
+
+// Build out-degree and reverse adj
+cond_outdeg = []
+cond_rev_adj = []
+si = [0]
+for {
+    if si >= num_sccs { break }
+    cond_outdeg << [0]
+    cond_rev_adj <<< []
+    si = si + [1]
+}
+
+si = [0]
+for {
+    if si >= num_sccs { break }
+    nbrs = cond_adj$si
+    for nb in nbrs {
+        cur_od = cond_outdeg$si
+        cond_outdeg$si = cur_od + [1]
+        rev_nbrs = cond_rev_adj$nb
+        rev_nbrs << si
+    }
+    si = si + [1]
+}
+
+// Kahn's on reverse condensation (start from out-degree 0 = sinks)
+// Use a priority approach: among ready SCCs, pick the one with smallest min-node
+output_order = []
+ready = []
+si = [0]
+for {
+    if si >= num_sccs { break }
+    od = cond_outdeg$si
+    if od == [0] {
+        ready << si
+    }
+    si = si + [1]
+}
+
+for {
+    if #ready == [0] { break }
+    // find SCC in ready with smallest min-node
+    best = [-1]
+    best_min = [999999999]
+    ri = [0]
+    rlen = #ready
+    for {
+        if ri >= rlen { break }
+        candidate = ready$ri
+        cand_min = scc_min$candidate
+        if cand_min < best_min {
+            best_min = cand_min
+            best = candidate
+        }
+        ri = ri + [1]
+    }
+    // remove best from ready
+    ready = ready -- best
+    output_order << best
+
+    // For reverse condensation: edges go from nb -> best in original
+    // In reverse: best -> nb. So we look at reverse adj of best
+    rev_nbrs = cond_rev_adj$best
+    for nb in rev_nbrs {
+        od = cond_outdeg$nb
+        cond_outdeg$nb = od - [1]
+        new_od = od - [1]
+        if new_od == [0] {
+            ready << nb
+        }
+    }
+}
+
+// Output SCCs in order
+for scc_idx in output_order {
+    scc = scc_list$scc_idx
+    first = [1]
+    for node in scc {
+        if first == [1] {
+            first = []
+        } else {
+            |> " "
+        }
+        |> fmt_float(to_float(node), [0])
+    }
+    |> "\n"
+}

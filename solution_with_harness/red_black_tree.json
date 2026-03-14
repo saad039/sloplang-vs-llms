@@ -1,0 +1,14 @@
+{
+  "algorithm": "red_black_tree",
+  "description": "Red-Black Tree with insertion, deletion, search, and in-order traversal using parallel arrays",
+  "steps": [
+    { "step": "Set up parallel arrays for nodes: vals, lefts, rights, parents, colors", "done": true },
+    { "step": "Implement rotations (left and right) and transplant", "done": true },
+    { "step": "Implement insertion with fixup (uncle-red, triangle, line cases)", "done": true },
+    { "step": "Implement deletion with fixup (4 cases and mirrors)", "done": true },
+    { "step": "Implement search and in-order traversal", "done": true },
+    { "step": "Parse input and handle edge cases", "done": true },
+    { "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases", "done": true }
+  ],
+  "passes": true
+}

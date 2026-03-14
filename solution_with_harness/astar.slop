@@ -1,0 +1,266 @@
+// A* Pathfinding on 2D grid with 8-directional movement
+
+// Direction offsets for 8 directions
+dr_arr = [-1, 1, 0, 0, -1, -1, 1, 1]
+dc_arr = [0, 0, -1, 1, -1, 1, -1, 1]
+sqrt2 = [2.0] ** [0.5]
+// cost_arr: 4 cardinal (1.0) then 4 diagonal (sqrt2)
+cost_arr = [1.0, 1.0, 1.0, 1.0]
+cost_arr << sqrt2
+cost_arr << sqrt2
+cost_arr << sqrt2
+cost_arr << sqrt2
+
+// Heap globals
+heap_f = []
+heap_pos = []
+
+fn heap_swap(a, b) {
+    tf = heap_f$a
+    heap_f$a = heap_f$b
+    heap_f$b = tf
+    tp = heap_pos$a
+    heap_pos$a = heap_pos$b
+    heap_pos$b = tp
+    <- [0]
+}
+
+fn heap_push(fval, pos) {
+    heap_f << fval
+    heap_pos << pos
+    idx = #heap_f - [1]
+    for {
+        if idx <= [0] { break }
+        pidx = (idx - [1]) / [2]
+        if heap_f$idx < heap_f$pidx {
+            d = heap_swap(idx, pidx)
+            idx = pidx
+        } else {
+            break
+        }
+    }
+    <- [0]
+}
+
+fn heap_pop() {
+    rpos = heap_pos@0
+    sz = #heap_f - [1]
+    heap_f@0 = heap_f$sz
+    heap_pos@0 = heap_pos$sz
+    df = >>heap_f
+    dp = >>heap_pos
+    sz = #heap_f
+    idx = [0]
+    for {
+        left = idx * [2] + [1]
+        right_c = idx * [2] + [2]
+        smallest = idx
+        if left < sz {
+            if heap_f$left < heap_f$smallest {
+                smallest = left
+            }
+        }
+        if right_c < sz {
+            if heap_f$right_c < heap_f$smallest {
+                smallest = right_c
+            }
+        }
+        if smallest != idx {
+            d = heap_swap(idx, smallest)
+            idx = smallest
+        } else {
+            break
+        }
+    }
+    <- rpos
+}
+
+fn heuristic(r, c, gr, gc) {
+    drf = to_float(r) - to_float(gr)
+    dcf = to_float(c) - to_float(gc)
+    <- (drf * drf + dcf * dcf) ** [0.5]
+}
+
+// Parse input
+line, err = <|
+parts = split(line, " ")
+rval, perr = to_num(parts@1)
+rows = rval
+
+line, err = <|
+parts = split(line, " ")
+cval, perr = to_num(parts@1)
+cols = cval
+
+total = rows * cols
+
+grid = []
+ri = [0]
+for {
+    if ri >= rows { break }
+    line, err = <|
+    gparts = split(line, " ")
+    ci = [0]
+    for {
+        if ci >= cols { break }
+        cell = gparts$ci
+        if cell == "." {
+            grid << [0]
+        } else {
+            grid << [1]
+        }
+        ci = ci + [1]
+    }
+    ri = ri + [1]
+}
+
+line, err = <|
+parts = split(line, " ")
+sr, perr = to_num(parts@1)
+sc, perr = to_num(parts@2)
+
+line, err = <|
+parts = split(line, " ")
+gr, perr = to_num(parts@1)
+gc, perr = to_num(parts@2)
+
+start_idx = sr * cols + sc
+goal_idx = gr * cols + gc
+
+// Check blocked start/goal
+if grid$start_idx == [1] {
+    |> "NO PATH\n"
+    exit([0])
+}
+if grid$goal_idx == [1] {
+    |> "NO PATH\n"
+    exit([0])
+}
+
+// Start = goal
+if sr == gr && sc == gc {
+    |> "0.000000\n"
+    |> fmt_float(to_float(sr), [0])
+    |> " "
+    |> fmt_float(to_float(sc), [0])
+    |> "\n"
+    exit([0])
+}
+
+// Init g_scores, parent, closed
+big = [999999999.0]
+g_scores = []
+parent = []
+closed = []
+ii = [0]
+for {
+    if ii >= total { break }
+    g_scores << big
+    parent << [-1]
+    closed << [0]
+    ii = ii + [1]
+}
+
+g_scores$start_idx = [0.0]
+
+// Init heap
+sh = heuristic(sr, sc, gr, gc)
+d = heap_push(sh, start_idx)
+
+// A* main loop
+found = []
+for {
+    hsz = #heap_f
+    if hsz == [0] { break }
+    cur_pos = heap_pop()
+    if closed$cur_pos == [1] {
+        // skip
+    } else {
+        closed$cur_pos = [1]
+        cur_r = cur_pos / cols
+        cur_c = cur_pos % cols
+
+        if cur_r == gr && cur_c == gc {
+            found = [1]
+            break
+        }
+
+        cur_g = g_scores$cur_pos
+
+        di = [0]
+        for {
+            if di >= [8] { break }
+            nr = cur_r + dr_arr$di
+            nc = cur_c + dc_arr$di
+
+            if nr >= [0] && nr < rows && nc >= [0] && nc < cols {
+                n_idx = nr * cols + nc
+                if grid$n_idx == [0] && closed$n_idx == [0] {
+                    can_move = [1]
+                    if di >= [4] {
+                        // diagonal: check corner cutting
+                        adj1_idx = (cur_r + dr_arr$di) * cols + cur_c
+                        adj2_idx = cur_r * cols + (cur_c + dc_arr$di)
+                        if grid$adj1_idx == [1] {
+                            can_move = []
+                        }
+                        if grid$adj2_idx == [1] {
+                            can_move = []
+                        }
+                    }
+                    if can_move == [1] {
+                        mc = cost_arr$di
+                        tent_g = cur_g + mc
+                        if tent_g < g_scores$n_idx {
+                            g_scores$n_idx = tent_g
+                            parent$n_idx = cur_pos
+                            h = heuristic(nr, nc, gr, gc)
+                            fv = tent_g + h
+                            d = heap_push(fv, n_idx)
+                        }
+                    }
+                }
+            }
+            di = di + [1]
+        }
+    }
+}
+
+if found != [1] {
+    |> "NO PATH\n"
+    exit([0])
+}
+
+// Reconstruct path
+path = []
+trace = goal_idx
+for {
+    if trace == [-1] { break }
+    path << trace
+    trace = parent$trace
+}
+
+// Reverse
+plen = #path
+half = plen / [2]
+revi = [0]
+for {
+    if revi >= half { break }
+    other = plen - [1] - revi
+    t = path$revi
+    path$revi = path$other
+    path$other = t
+    revi = revi + [1]
+}
+
+// Output
+|> fmt_float(g_scores$goal_idx, [6])
+|> "\n"
+for pos in path {
+    pr = pos / cols
+    pc = pos % cols
+    |> fmt_float(to_float(pr), [0])
+    |> " "
+    |> fmt_float(to_float(pc), [0])
+    |> "\n"
+}

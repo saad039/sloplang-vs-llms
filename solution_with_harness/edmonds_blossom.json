@@ -1,0 +1,12 @@
+{
+  "algorithm": "edmonds_blossom",
+  "description": "Edmonds' Blossom algorithm for maximum cardinality matching in general graphs",
+  "steps": [
+    { "step": "Parse input graph (NODES, EDGE)", "done": true },
+    { "step": "Implement BFS-based augmenting path search with blossom contraction", "done": true },
+    { "step": "Implement augmenting along found paths", "done": true },
+    { "step": "Output matching size and sorted edges", "done": true },
+    { "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases", "done": true }
+  ],
+  "passes": true
+}

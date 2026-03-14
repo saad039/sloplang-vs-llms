@@ -1,0 +1,275 @@
+// Suffix Array with LCP array, pattern search, and occurrence counting
+
+chars = []
+str_len = [0]
+sa = []
+lcp_arr = []
+
+fn compare_suffixes(i, j) {
+    // Compare suffix starting at i vs suffix starting at j
+    // Returns: [-1] if i < j, [0] if equal, [1] if i > j
+    a = i
+    b = j
+    for {
+        if a >= str_len {
+            if b >= str_len { <- [0] }
+            <- [-1]
+        }
+        if b >= str_len { <- [1] }
+        ca = chars$a
+        cb = chars$b
+        if ca < cb { <- [-1] }
+        if ca > cb { <- [1] }
+        a = a + [1]
+        b = b + [1]
+    }
+    <- [0]
+}
+
+fn insertion_sort_sa() {
+    len = #sa
+    i = [1]
+    nj = [0]
+    for {
+        if i >= len { break }
+        key = sa$i
+        j = i - [1]
+        for {
+            if j < [0] { break }
+            aj = sa$j
+            cmp = compare_suffixes(aj, key)
+            if cmp <= [0] { break }
+            nj = j + [1]
+            sa$nj = aj
+            j = j - [1]
+        }
+        nj = j + [1]
+        sa$nj = key
+        i = i + [1]
+    }
+    <- [0]
+}
+
+fn build_lcp() {
+    len = #sa
+    lcp_arr << [0]
+    i = [1]
+    for {
+        if i >= len { break }
+        prev_idx = i - [1]
+        s1 = sa$prev_idx
+        s2 = sa$i
+        common = [0]
+        a = s1
+        b = s2
+        for {
+            if a >= str_len { break }
+            if b >= str_len { break }
+            ca = chars$a
+            cb = chars$b
+            if ca != cb { break }
+            common = common + [1]
+            a = a + [1]
+            b = b + [1]
+        }
+        lcp_arr << common
+        i = i + [1]
+    }
+    <- [0]
+}
+
+fn compare_pattern_suffix(pat_chars, pat_len, suf_start) {
+    // Compare pattern with suffix starting at suf_start
+    // Returns: [-1] pat < suf, [0] pat is prefix of suf or equal, [1] pat > suf
+    pi = [0]
+    si = suf_start
+    for {
+        if pi >= pat_len {
+            <- [0]
+        }
+        if si >= str_len {
+            <- [1]
+        }
+        pc = pat_chars$pi
+        sc = chars$si
+        if pc < sc { <- [-1] }
+        if pc > sc { <- [1] }
+        pi = pi + [1]
+        si = si + [1]
+    }
+    <- [0]
+}
+
+fn find_lower(pat_chars, pat_len) {
+    lo = [0]
+    hi = str_len - [1]
+    result = str_len
+    for {
+        if lo > hi { break }
+        mid = (lo + hi) / [2]
+        suf = sa$mid
+        cmp = compare_pattern_suffix(pat_chars, pat_len, suf)
+        if cmp <= [0] {
+            result = mid
+            hi = mid - [1]
+        } else {
+            lo = mid + [1]
+        }
+    }
+    <- result
+}
+
+fn find_upper(pat_chars, pat_len) {
+    lo = [0]
+    hi = str_len - [1]
+    result = str_len
+    for {
+        if lo > hi { break }
+        mid = (lo + hi) / [2]
+        suf = sa$mid
+        cmp = compare_pattern_suffix(pat_chars, pat_len, suf)
+        if cmp < [0] {
+            hi = mid - [1]
+        } else {
+            if cmp == [0] {
+                lo = mid + [1]
+            } else {
+                result = mid
+                hi = mid - [1]
+            }
+        }
+    }
+    <- result
+}
+
+fn search_pattern(pat_chars, pat_len) {
+    if pat_len == [0] { <- [1] }
+    if str_len == [0] { <- [] }
+    lower = find_lower(pat_chars, pat_len)
+    if lower >= str_len { <- [] }
+    suf = sa$lower
+    cmp = compare_pattern_suffix(pat_chars, pat_len, suf)
+    if cmp == [0] { <- [1] }
+    <- []
+}
+
+fn count_pattern(pat_chars, pat_len) {
+    if pat_len == [0] { <- str_len }
+    if str_len == [0] { <- [0] }
+    lower = find_lower(pat_chars, pat_len)
+    if lower >= str_len { <- [0] }
+    suf = sa$lower
+    cmp = compare_pattern_suffix(pat_chars, pat_len, suf)
+    if cmp != [0] { <- [0] }
+    // find upper bound (first index where pattern doesn't match)
+    lo2 = lower
+    hi2 = str_len - [1]
+    upper = str_len
+    for {
+        if lo2 > hi2 { break }
+        mid2 = (lo2 + hi2) / [2]
+        suf2 = sa$mid2
+        cmp2 = compare_pattern_suffix(pat_chars, pat_len, suf2)
+        if cmp2 == [0] {
+            lo2 = mid2 + [1]
+        } else {
+            upper = mid2
+            hi2 = mid2 - [1]
+        }
+    }
+    <- upper - lower
+}
+
+// --- Parse input ---
+line, err = <|
+// BUILD <string>
+build_parts = split(line, " ")
+build_len = #build_parts
+the_str = ""
+if build_len > [1] {
+    the_str = build_parts@1
+}
+chars = to_chars(the_str)
+str_len = #chars
+
+// Build suffix array
+if str_len == [0] {
+    |> "\n"
+    |> "\n"
+} else {
+    // Initialize SA with indices
+    i = [0]
+    for {
+        if i >= str_len { break }
+        sa << i
+        i = i + [1]
+    }
+    // Sort
+    dummy = insertion_sort_sa()
+    // Build LCP
+    dummy = build_lcp()
+
+    // Output SA
+    i = [0]
+    for {
+        if i >= str_len { break }
+        if i > [0] { |> " " }
+        v = sa$i
+        |> fmt_float(to_float(v), [0])
+        i = i + [1]
+    }
+    |> "\n"
+
+    // Output LCP
+    i = [0]
+    for {
+        if i >= str_len { break }
+        if i > [0] { |> " " }
+        v = lcp_arr$i
+        |> fmt_float(to_float(v), [0])
+        i = i + [1]
+    }
+    |> "\n"
+}
+
+// Process queries
+v = [0]
+pat_str = ""
+pat_chars = []
+pat_len = [0]
+line, err = <|
+for {
+    if err != [0] { break }
+    qparts = split(line, " ")
+    qop = qparts@0
+    qp_len = #qparts
+
+    if qop == "SEARCH" {
+        pat_str = ""
+        if qp_len > [1] {
+            pat_str = qparts@1
+        }
+        pat_chars = to_chars(pat_str)
+        pat_len = #pat_chars
+        result = search_pattern(pat_chars, pat_len)
+        if result == [1] {
+            |> "TRUE\n"
+        } else {
+            |> "FALSE\n"
+        }
+    } else {
+        if qop == "COUNT" {
+            pat_str = ""
+            if qp_len > [1] {
+                pat_str = qparts@1
+            }
+            pat_chars = to_chars(pat_str)
+            pat_len = #pat_chars
+            cnt = count_pattern(pat_chars, pat_len)
+            |> fmt_float(to_float(cnt), [0])
+            |> "\n"
+        }
+    }
+
+    line, err = <|
+}

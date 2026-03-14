@@ -1,0 +1,574 @@
+// B-Tree with configurable minimum degree t
+// Nodes stored as parallel arrays of arrays: node_keys$i = keys of node i, node_children$i = children of node i
+// node_leaf$i = [1] if leaf, [0] if internal
+
+node_keys = []
+node_children = []
+node_leaf = []
+node_count = [0]
+bt_root = [-1]
+t = [2]
+
+fn bt_new_node(is_leaf) {
+    node_keys <<< []
+    node_children <<< []
+    node_leaf << is_leaf
+    idx = node_count
+    node_count = node_count + [1]
+    <- idx
+}
+
+fn bt_search(node, key) {
+    if node == [-1] { <- false }
+    keys = node_keys$node
+    klen = #keys
+    // find position
+    i = [0]
+    for {
+        if i >= klen { break }
+        ki = keys$i
+        if key == ki { <- true }
+        if key < ki { break }
+        i = i + [1]
+    }
+    leaf = node_leaf$node
+    if leaf == [1] { <- false }
+    children = node_children$node
+    child = children$i
+    <- bt_search(child, key)
+}
+
+fn bt_split_child(parent, idx) {
+    nk = [0]
+    cc_len = [0]
+    children = node_children$parent
+    child = children$idx
+    child_keys = node_keys$child
+    child_children = node_children$child
+    child_leaf = node_leaf$child
+
+    // new node gets keys [t..2t-2]
+    new_nd = bt_new_node(child_leaf)
+    new_keys = node_keys$new_nd
+    new_children = node_children$new_nd
+
+    // median key at index t-1
+    med_idx = t - [1]
+    med_key = child_keys$med_idx
+
+    // copy keys [t..end] to new node
+    j = t
+    ck_len = #child_keys
+    for {
+        if j >= ck_len { break }
+        new_keys << child_keys$j
+        j = j + [1]
+    }
+
+    // copy children [t..end] to new node if internal
+    if child_leaf == [0] {
+        j = t
+        cc_len = #child_children
+        for {
+            if j >= cc_len { break }
+            new_children << child_children$j
+            j = j + [1]
+        }
+    }
+
+    // truncate child_keys to [0..t-2] (remove median and everything after)
+    for {
+        ck_len = #child_keys
+        if ck_len <= med_idx { break }
+        dummy = >>child_keys
+    }
+
+    // truncate child_children to [0..t-1] if internal
+    if child_leaf == [0] {
+        for {
+            cc_len = #child_children
+            if cc_len <= t { break }
+            dummy = >>child_children
+        }
+    }
+
+    // insert median key into parent at idx
+    parent_keys = node_keys$parent
+    parent_children = node_children$parent
+
+    // shift keys and children in parent
+    pk_len = #parent_keys
+    parent_keys << [0]
+    k = pk_len - [1]
+    for {
+        if k < idx { break }
+        nk = k + [1]
+        parent_keys$nk = parent_keys$k
+        k = k - [1]
+    }
+    parent_keys$idx = med_key
+
+    // insert new_nd as child at idx+1
+    pc_len = #parent_children
+    parent_children << [-1]
+    k = pc_len - [1]
+    ins_pos = idx + [1]
+    for {
+        if k < ins_pos { break }
+        nk = k + [1]
+        parent_children$nk = parent_children$k
+        k = k - [1]
+    }
+    parent_children$ins_pos = new_nd
+    <- [0]
+}
+
+fn bt_insert_nonfull(node, key) {
+    ni = [0]
+    d = [0]
+    klen = [0]
+    i = [0]
+    children = []
+    child = [-1]
+    keys = node_keys$node
+    leaf = node_leaf$node
+
+    if leaf == [1] {
+        // insert key in sorted position
+        klen = #keys
+        keys << [0]
+        i = klen - [1]
+        for {
+            if i < [0] { break }
+            ki = keys$i
+            if key >= ki { break }
+            ni = i + [1]
+            keys$ni = ki
+            i = i - [1]
+        }
+        ni = i + [1]
+        keys$ni = key
+    } else {
+        // find child
+        klen = #keys
+        i = klen - [1]
+        for {
+            if i < [0] { break }
+            if key >= keys$i { break }
+            i = i - [1]
+        }
+        i = i + [1]
+        children = node_children$node
+        child = children$i
+        child_keys = node_keys$child
+        ck_len = #child_keys
+        max_keys = [2] * t - [1]
+        if ck_len == max_keys {
+            d = bt_split_child(node, i)
+            // re-read parent keys after split
+            keys = node_keys$node
+            if key > keys$i {
+                i = i + [1]
+            }
+            children = node_children$node
+            child = children$i
+        }
+        d = bt_insert_nonfull(child, key)
+    }
+    <- [0]
+}
+
+fn bt_insert(key) {
+    rkeys = []
+    d = [0]
+    if bt_root == [-1] {
+        bt_root = bt_new_node([1])
+        rkeys = node_keys$bt_root
+        rkeys << key
+        <- [0]
+    }
+    // check for duplicate
+    if bt_search(bt_root, key) { <- [0] }
+    // check if root is full
+    rkeys = node_keys$bt_root
+    rk_len = #rkeys
+    max_keys = [2] * t - [1]
+    if rk_len == max_keys {
+        new_root = bt_new_node([0])
+        new_children = node_children$new_root
+        new_children << bt_root
+        bt_root = new_root
+        d = bt_split_child(new_root, [0])
+    }
+    d = bt_insert_nonfull(bt_root, key)
+    <- [0]
+}
+
+fn bt_find_pred(node) {
+    last_i = [0]
+    // find max key in subtree rooted at node
+    leaf = node_leaf$node
+    if leaf == [1] {
+        keys = node_keys$node
+        kl = #keys
+        last_i = kl - [1]
+        <- keys$last_i
+    }
+    children = node_children$node
+    cl = #children
+    last_i = cl - [1]
+    <- bt_find_pred(children$last_i)
+}
+
+fn bt_find_succ(node) {
+    // find min key in subtree
+    leaf = node_leaf$node
+    if leaf == [1] {
+        keys = node_keys$node
+        <- keys@0
+    }
+    children = node_children$node
+    <- bt_find_succ(children@0)
+}
+
+fn bt_delete_from(node, key) {
+    d = [0]
+    keys = node_keys$node
+    klen = #keys
+    leaf = node_leaf$node
+
+    // find position of key
+    idx = [0]
+    for {
+        if idx >= klen { break }
+        if keys$idx >= key { break }
+        idx = idx + [1]
+    }
+
+    found_here = false
+    if idx < klen {
+        if keys$idx == key { found_here = true }
+    }
+
+    if leaf == [1] {
+        if found_here {
+            dummy = keys ~@ idx
+        }
+        <- [0]
+    }
+
+    children = node_children$node
+
+    if found_here {
+        // key is in internal node
+        left_child = children$idx
+        right_idx = idx + [1]
+        right_child = children$right_idx
+        lc_keys = node_keys$left_child
+        rc_keys = node_keys$right_child
+        min_keys = t - [1]
+
+        if #lc_keys >= t {
+            pred = bt_find_pred(left_child)
+            keys$idx = pred
+            d = bt_delete_from(left_child, pred)
+        } else {
+            if #rc_keys >= t {
+                succ = bt_find_succ(right_child)
+                keys$idx = succ
+                d = bt_delete_from(right_child, succ)
+            } else {
+                // merge
+                d = bt_merge(node, idx)
+                left_child = children$idx
+                d = bt_delete_from(left_child, key)
+            }
+        }
+    } else {
+        // key not found here, descend
+        child = children$idx
+        c_keys = node_keys$child
+        if #c_keys < t {
+            d = bt_fill(node, idx)
+            // re-read after fill
+            keys = node_keys$node
+            klen = #keys
+            children = node_children$node
+            if idx > klen {
+                idx = klen
+            }
+            child = children$idx
+        }
+        d = bt_delete_from(child, key)
+    }
+    <- [0]
+}
+
+fn bt_fill(node, idx) {
+    d = [0]
+    children = node_children$node
+    keys = node_keys$node
+    klen = #keys
+    clen = #children
+
+    // try borrow from left sibling
+    if idx > [0] {
+        left_idx = idx - [1]
+        left_sib = children$left_idx
+        ls_keys = node_keys$left_sib
+        if #ls_keys >= t {
+            d = bt_borrow_from_left(node, idx)
+            <- [0]
+        }
+    }
+    // try borrow from right sibling
+    right_idx = idx + [1]
+    if right_idx < clen {
+        right_sib = children$right_idx
+        rs_keys = node_keys$right_sib
+        if #rs_keys >= t {
+            d = bt_borrow_from_right(node, idx)
+            <- [0]
+        }
+    }
+    // merge
+    if idx < klen {
+        d = bt_merge(node, idx)
+    } else {
+        d = bt_merge(node, idx - [1])
+    }
+    <- [0]
+}
+
+fn bt_borrow_from_left(node, idx) {
+    nj = [0]
+    children = node_children$node
+    keys = node_keys$node
+    child = children$idx
+    left_idx = idx - [1]
+    left_sib = children$left_idx
+
+    c_keys = node_keys$child
+    c_children = node_children$child
+    ls_keys = node_keys$left_sib
+    ls_children = node_children$left_sib
+
+    sep_idx = idx - [1]
+    sep_key = keys$sep_idx
+
+    // shift child keys right, insert separator at front
+    ck_len = #c_keys
+    c_keys << [0]
+    j = ck_len - [1]
+    for {
+        if j < [0] { break }
+        nj = j + [1]
+        c_keys$nj = c_keys$j
+        j = j - [1]
+    }
+    c_keys@0 = sep_key
+
+    // if internal, move last child of left_sib to front of child's children
+    child_leaf = node_leaf$child
+    if child_leaf == [0] {
+        cc_len = #c_children
+        c_children << [-1]
+        j = cc_len - [1]
+        for {
+            if j < [0] { break }
+            nj = j + [1]
+            c_children$nj = c_children$j
+            j = j - [1]
+        }
+        ls_c_len = #ls_children
+        ls_last = ls_c_len - [1]
+        last_child = ls_children$ls_last
+        c_children@0 = last_child
+        dummy = >>ls_children
+    }
+
+    // move last key of left_sib to separator
+    ls_len = #ls_keys
+    ls_last2 = ls_len - [1]
+    last_key = ls_keys$ls_last2
+    keys$sep_idx = last_key
+    dummy = >>ls_keys
+    <- [0]
+}
+
+fn bt_borrow_from_right(node, idx) {
+    children = node_children$node
+    keys = node_keys$node
+    child = children$idx
+    right_idx = idx + [1]
+    right_sib = children$right_idx
+
+    c_keys = node_keys$child
+    c_children = node_children$child
+    rs_keys = node_keys$right_sib
+    rs_children = node_children$right_sib
+
+    sep_key = keys$idx
+
+    // add separator to end of child's keys
+    c_keys << sep_key
+
+    // if internal, move first child of right_sib to end of child's children
+    child_leaf = node_leaf$child
+    if child_leaf == [0] {
+        first_child = rs_children@0
+        c_children << first_child
+        dummy = rs_children ~@ [0]
+    }
+
+    // move first key of right_sib to separator
+    first_key = rs_keys@0
+    keys$idx = first_key
+    dummy = rs_keys ~@ [0]
+    <- [0]
+}
+
+fn bt_merge(node, idx) {
+    children = node_children$node
+    keys = node_keys$node
+    child = children$idx
+    right_idx = idx + [1]
+    right_child = children$right_idx
+
+    c_keys = node_keys$child
+    c_children = node_children$child
+    rc_keys = node_keys$right_child
+    rc_children = node_children$right_child
+
+    // add separator key to child
+    sep_key = keys$idx
+    c_keys << sep_key
+
+    // add all keys from right_child to child
+    for k in rc_keys {
+        c_keys << k
+    }
+
+    // add all children from right_child to child if internal
+    child_leaf = node_leaf$child
+    if child_leaf == [0] {
+        for c in rc_children {
+            c_children << c
+        }
+    }
+
+    // remove separator key and right_child pointer from parent
+    dummy = keys ~@ idx
+    dummy = children ~@ right_idx
+
+    // if parent is root and now empty, child becomes root
+    if node == bt_root {
+        pk_len = #keys
+        if pk_len == [0] {
+            bt_root = child
+        }
+    }
+    <- [0]
+}
+
+fn bt_delete(key) {
+    if bt_root == [-1] { <- [0] }
+    if !(bt_search(bt_root, key)) { <- [0] }
+    d = bt_delete_from(bt_root, key)
+    // check if root is empty
+    rkeys = node_keys$bt_root
+    if #rkeys == [0] {
+        rleaf = node_leaf$bt_root
+        if rleaf == [0] {
+            rchildren = node_children$bt_root
+            if #rchildren > [0] {
+                bt_root = rchildren@0
+            } else {
+                bt_root = [-1]
+            }
+        } else {
+            bt_root = [-1]
+        }
+    }
+    <- [0]
+}
+
+fn bt_inorder(node, result) {
+    if node == [-1] { <- result }
+    child = [-1]
+    keys = node_keys$node
+    klen = #keys
+    leaf = node_leaf$node
+    children = node_children$node
+
+    i = [0]
+    for {
+        if i >= klen { break }
+        if leaf == [0] {
+            child = children$i
+            result = bt_inorder(child, result)
+        }
+        result << keys$i
+        i = i + [1]
+    }
+    if leaf == [0] {
+        child = children$i
+        result = bt_inorder(child, result)
+    }
+    <- result
+}
+
+// Pre-declare variables for main loop
+d = [0]
+dummy = [0]
+v = [0]
+verr = [0]
+
+// Parse input
+line, err = <|
+parts = split(line, " ")
+tval, terr = to_num(parts@1)
+t = tval
+
+// Process operations
+line, err = <|
+for {
+    if err != [0] { break }
+    parts = split(line, " ")
+    op = parts@0
+
+    if op == "INSERT" {
+        v, verr = to_num(parts@1)
+        d = bt_insert(v)
+    } else {
+        if op == "DELETE" {
+            v, verr = to_num(parts@1)
+            d = bt_delete(v)
+        } else {
+            if op == "SEARCH" {
+                v, verr = to_num(parts@1)
+                if bt_search(bt_root, v) {
+                    |> "TRUE\n"
+                } else {
+                    |> "FALSE\n"
+                }
+            } else {
+                if op == "INORDER" {
+                    result = []
+                    result = bt_inorder(bt_root, result)
+                    rlen = #result
+                    i = [0]
+                    for {
+                        if i >= rlen { break }
+                        if i > [0] { |> " " }
+                        |> fmt_float(to_float(result$i), [0])
+                        i = i + [1]
+                    }
+                    |> "\n"
+                }
+            }
+        }
+    }
+
+    line, err = <|
+}

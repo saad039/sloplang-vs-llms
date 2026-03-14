@@ -1,0 +1,461 @@
+// Ukkonen's Suffix Tree queries via suffix array approach
+// Supports: SEARCH, COUNT, LRS, LCS
+
+the_chars = []
+the_len = [0]
+
+fn compare_suffix(chars, slen, i, j) {
+    a = i
+    b = j
+    for {
+        if a >= slen {
+            if b >= slen { <- [0] }
+            <- [-1]
+        }
+        if b >= slen { <- [1] }
+        ca = chars$a
+        cb = chars$b
+        if ca < cb { <- [-1] }
+        if ca > cb { <- [1] }
+        a = a + [1]
+        b = b + [1]
+    }
+    <- [0]
+}
+
+fn build_sa(chars, slen) {
+    sa = []
+    nj = [0]
+    i = [0]
+    for {
+        if i >= slen { break }
+        sa << i
+        i = i + [1]
+    }
+    // insertion sort
+    i = [1]
+    for {
+        if i >= slen { break }
+        key = sa$i
+        j = i - [1]
+        for {
+            if j < [0] { break }
+            aj = sa$j
+            cmp = compare_suffix(chars, slen, aj, key)
+            if cmp <= [0] { break }
+            nj = j + [1]
+            sa$nj = aj
+            j = j - [1]
+        }
+        nj = j + [1]
+        sa$nj = key
+        i = i + [1]
+    }
+    <- sa
+}
+
+fn build_lcp(chars, slen, sa) {
+    lcp = []
+    lcp << [0]
+    i = [1]
+    for {
+        if i >= slen { break }
+        prev = i - [1]
+        s1 = sa$prev
+        s2 = sa$i
+        common = [0]
+        a = s1
+        b = s2
+        for {
+            if a >= slen { break }
+            if b >= slen { break }
+            if chars$a != chars$b { break }
+            common = common + [1]
+            a = a + [1]
+            b = b + [1]
+        }
+        lcp << common
+        i = i + [1]
+    }
+    <- lcp
+}
+
+fn cmp_pat_suf(pat, plen, chars, slen, suf_start) {
+    pi = [0]
+    si = suf_start
+    for {
+        if pi >= plen { <- [0] }
+        if si >= slen { <- [1] }
+        pc = pat$pi
+        sc = chars$si
+        if pc < sc { <- [-1] }
+        if pc > sc { <- [1] }
+        pi = pi + [1]
+        si = si + [1]
+    }
+    <- [0]
+}
+
+fn sa_search(sa, chars, slen, pat, plen) {
+    if plen == [0] { <- [1] }
+    if slen == [0] { <- [] }
+    lo = [0]
+    hi = slen - [1]
+    for {
+        if lo > hi { break }
+        mid = (lo + hi) / [2]
+        suf = sa$mid
+        cmp = cmp_pat_suf(pat, plen, chars, slen, suf)
+        if cmp == [0] { <- [1] }
+        if cmp < [0] {
+            hi = mid - [1]
+        } else {
+            lo = mid + [1]
+        }
+    }
+    <- []
+}
+
+fn sa_count(sa, chars, slen, pat, plen) {
+    if plen == [0] { <- slen }
+    if slen == [0] { <- [0] }
+    mid = [0]
+    suf = [0]
+    cmp = [0]
+    // find lower bound
+    lo = [0]
+    hi = slen - [1]
+    lower = slen
+    for {
+        if lo > hi { break }
+        mid = (lo + hi) / [2]
+        suf = sa$mid
+        cmp = cmp_pat_suf(pat, plen, chars, slen, suf)
+        if cmp <= [0] {
+            lower = mid
+            hi = mid - [1]
+        } else {
+            lo = mid + [1]
+        }
+    }
+    if lower >= slen { <- [0] }
+    suf = sa$lower
+    cmp = cmp_pat_suf(pat, plen, chars, slen, suf)
+    if cmp != [0] { <- [0] }
+    // find upper bound
+    lo = lower
+    hi = slen - [1]
+    upper = slen
+    for {
+        if lo > hi { break }
+        mid = (lo + hi) / [2]
+        suf = sa$mid
+        cmp = cmp_pat_suf(pat, plen, chars, slen, suf)
+        if cmp == [0] {
+            lo = mid + [1]
+        } else {
+            upper = mid
+            hi = mid - [1]
+        }
+    }
+    <- upper - lower
+}
+
+fn find_lrs(chars, slen, sa, lcp) {
+    if slen <= [1] { <- "" }
+    // find max LCP value
+    max_lcp = [0]
+    i = [1]
+    for {
+        if i >= slen { break }
+        lv = lcp$i
+        if lv > max_lcp {
+            max_lcp = lv
+        }
+        i = i + [1]
+    }
+    if max_lcp == [0] { <- "" }
+    // collect all candidates with max_lcp length, pick lex smallest
+    best = ""
+    best_set = false
+    i = [1]
+    for {
+        if i >= slen { break }
+        if lcp$i == max_lcp {
+            // extract substring
+            start = sa$i
+            sub_chars = []
+            j = start
+            end_j = start + max_lcp
+            for {
+                if j >= end_j { break }
+                sub_chars << chars$j
+                j = j + [1]
+            }
+            // convert to string by writing/reading (workaround)
+            // build string character by character
+            candidate = ""
+            // We need to compare sub_chars with best
+            // Since we iterate SA in sorted order, the first candidate IS lex smallest
+            if !best_set {
+                best_set = true
+                // store the start index and length
+                best = start
+            }
+        }
+        i = i + [1]
+    }
+    // output best substring character by character
+    <- best
+}
+
+fn find_lcs_func(chars1, len1, chars2, len2) {
+    // concatenate: chars1 + sentinel + chars2
+    // sentinel must be unique - use a char that doesn't appear
+    combined = []
+    for c in chars1 {
+        combined << c
+    }
+    combined << "\x00"
+    for c in chars2 {
+        combined << c
+    }
+    clen = #combined
+    sep_pos = len1
+
+    // build SA for combined
+    csa = build_sa(combined, clen)
+    clcp = build_lcp(combined, clen, csa)
+
+    // find max LCP where adjacent suffixes come from different strings
+    max_l = [0]
+    best_start = [-1]
+    i = [1]
+    for {
+        if i >= clen { break }
+        lv = clcp$i
+        if lv > [0] {
+            prev_i = i - [1]
+            s1 = csa$prev_i
+            s2 = csa$i
+            // determine which string each suffix belongs to
+            from1_a = s1 < sep_pos
+            from1_b = s2 < sep_pos
+            if from1_a != from1_b {
+                // different strings
+                // also make sure the match doesn't cross the separator
+                // the LCP can't include the separator since it's unique
+                if lv > max_l {
+                    max_l = lv
+                    // pick the suffix that starts in string1 for extraction
+                    if from1_a {
+                        best_start = s1
+                    } else {
+                        best_start = s2
+                    }
+                } else {
+                    if lv == max_l && best_start != [-1] {
+                        // check if this candidate is lex smaller
+                        // since SA is sorted, earlier positions have lex-smaller suffixes
+                        // so the first match at this length is already lex smallest
+                        // but we need to compare the actual substrings
+                        cand = s1
+                        if !from1_a {
+                            cand = s2
+                        }
+                        // compare candidate vs best
+                        is_smaller = false
+                        k = [0]
+                        for {
+                            if k >= max_l { break }
+                            ck = cand + k
+                            bk = best_start + k
+                            cc = combined$ck
+                            bc = combined$bk
+                            if cc < bc {
+                                is_smaller = true
+                                break
+                            }
+                            if cc > bc { break }
+                            k = k + [1]
+                        }
+                        if is_smaller {
+                            best_start = cand
+                        }
+                    }
+                }
+            }
+        }
+        i = i + [1]
+    }
+    if max_l == [0] { <- "" }
+    <- best_start
+}
+
+// --- Main ---
+pat = []
+result = [0]
+sub_chars = []
+best = ""
+best_set = false
+cand = [0]
+is_smaller = false
+
+// Parse BUILD
+line, err = <|
+build_parts = split(line, " ")
+blen = #build_parts
+the_str = ""
+if blen > [1] {
+    the_str = build_parts@1
+}
+the_chars = to_chars(the_str)
+the_len = #the_chars
+
+// Build suffix array and LCP
+sa = []
+lcp = []
+if the_len > [0] {
+    sa = build_sa(the_chars, the_len)
+    lcp = build_lcp(the_chars, the_len, sa)
+}
+
+// Pre-declare main-loop variables
+pat_str = ""
+plen = [0]
+found = []
+cnt = [0]
+lrs_result = ""
+max_lcp = [0]
+lv = [0]
+i = [0]
+j = [0]
+end_j = [0]
+str2 = ""
+chars2 = []
+len2 = [0]
+lcs_result = ""
+combined = []
+clen = [0]
+sep_pos = [0]
+csa = []
+clcp = []
+max_l = [0]
+prev_i = [0]
+s1 = [0]
+s2 = [0]
+from1_a = false
+from1_b = false
+
+// Process queries
+line, err = <|
+for {
+    if err != [0] { break }
+    qparts = split(line, " ")
+    qop = qparts@0
+    qplen = #qparts
+
+    if qop == "SEARCH" {
+        pat_str = ""
+        if qplen > [1] { pat_str = qparts@1 }
+        pat = to_chars(pat_str)
+        plen = #pat
+        found = sa_search(sa, the_chars, the_len, pat, plen)
+        if found == [1] {
+            |> "TRUE\n"
+        } else {
+            |> "FALSE\n"
+        }
+    } else {
+        if qop == "COUNT" {
+            pat_str = ""
+            if qplen > [1] { pat_str = qparts@1 }
+            pat = to_chars(pat_str)
+            plen = #pat
+            cnt = sa_count(sa, the_chars, the_len, pat, plen)
+            |> fmt_float(to_float(cnt), [0])
+            |> "\n"
+        } else {
+            if qop == "LRS" {
+                lrs_result = find_lrs(the_chars, the_len, sa, lcp)
+                if lrs_result == "" {
+                    |> "\n"
+                } else {
+                    // lrs_result is actually a start index
+                    // find the max_lcp value again
+                    max_lcp = [0]
+                    i = [1]
+                    for {
+                        if i >= the_len { break }
+                        lv = lcp$i
+                        if lv > max_lcp { max_lcp = lv }
+                        i = i + [1]
+                    }
+                    // output characters from lrs_result for max_lcp length
+                    j = lrs_result
+                    end_j = lrs_result + max_lcp
+                    for {
+                        if j >= end_j { break }
+                        |> the_chars$j
+                        j = j + [1]
+                    }
+                    |> "\n"
+                }
+            } else {
+                if qop == "LCS" {
+                    str2 = ""
+                    if qplen > [1] { str2 = qparts@1 }
+                    chars2 = to_chars(str2)
+                    len2 = #chars2
+                    if the_len == [0] || len2 == [0] {
+                        |> "\n"
+                    } else {
+                        lcs_result = find_lcs_func(the_chars, the_len, chars2, len2)
+                        if lcs_result == "" {
+                            |> "\n"
+                        } else {
+                            // lcs_result is start index in combined string
+                            // find max length from find_lcs_func
+                            // recompute max_l
+                            combined = []
+                            for c in the_chars { combined << c }
+                            combined << "\x00"
+                            for c in chars2 { combined << c }
+                            clen = #combined
+                            sep_pos = the_len
+                            csa = build_sa(combined, clen)
+                            clcp = build_lcp(combined, clen, csa)
+                            max_l = [0]
+                            i = [1]
+                            for {
+                                if i >= clen { break }
+                                lv = clcp$i
+                                if lv > [0] {
+                                    prev_i = i - [1]
+                                    s1 = csa$prev_i
+                                    s2 = csa$i
+                                    from1_a = s1 < sep_pos
+                                    from1_b = s2 < sep_pos
+                                    if from1_a != from1_b {
+                                        if lv > max_l { max_l = lv }
+                                    }
+                                }
+                                i = i + [1]
+                            }
+                            j = lcs_result
+                            end_j = lcs_result + max_l
+                            for {
+                                if j >= end_j { break }
+                                |> combined$j
+                                j = j + [1]
+                            }
+                            |> "\n"
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    line, err = <|
+}

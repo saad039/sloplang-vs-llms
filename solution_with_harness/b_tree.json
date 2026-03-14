@@ -1,0 +1,13 @@
+{
+  "algorithm": "b_tree",
+  "description": "B-Tree with configurable minimum degree t, supporting insertion with proactive splitting, deletion, search, and in-order traversal",
+  "steps": [
+    { "step": "Parse ORDER t from first line, then process operations", "done": true },
+    { "step": "Represent nodes with parallel arrays of key-arrays and child-arrays", "done": true },
+    { "step": "Implement insertion with proactive split-on-the-way-down", "done": true },
+    { "step": "Implement deletion with borrowing and merging for underflow", "done": true },
+    { "step": "Implement search and in-order traversal", "done": true },
+    { "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases", "done": true }
+  ],
+  "passes": true
+}

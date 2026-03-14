@@ -1,0 +1,12 @@
+{
+  "algorithm": "union_find",
+  "description": "Union-Find with path compression and union by rank supporting UNION, CONNECTED, COUNT, and ERROR handling",
+  "steps": [
+    { "step": "Parse input: ELEMENTS n, then operations UNION/CONNECTED/COUNT", "done": true },
+    { "step": "Implement find with iterative path compression", "done": true },
+    { "step": "Implement union by rank", "done": true },
+    { "step": "Handle edge cases: 0 elements, out-of-range ERROR, self-union", "done": true },
+    { "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases", "done": true }
+  ],
+  "passes": true
+}

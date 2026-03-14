@@ -1,0 +1,13 @@
+{
+  "algorithm": "ukkonen_suffix_tree",
+  "description": "Suffix tree queries (SEARCH, COUNT, LRS, LCS) using suffix array approach",
+  "steps": [
+    { "step": "Parse BUILD command and build suffix array from string", "done": true },
+    { "step": "Implement SEARCH and COUNT using binary search on suffix array", "done": true },
+    { "step": "Implement LRS using LCP array", "done": true },
+    { "step": "Implement LCS using concatenated string suffix array", "done": true },
+    { "step": "Handle edge cases: empty string, empty pattern, ties", "done": true },
+    { "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases", "done": true }
+  ],
+  "passes": true
+}

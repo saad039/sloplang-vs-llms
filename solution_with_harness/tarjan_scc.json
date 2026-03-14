@@ -1,0 +1,12 @@
+{
+  "algorithm": "tarjan_scc",
+  "description": "Tarjan's algorithm for strongly connected components with iterative DFS and canonical ordering",
+  "steps": [
+    { "step": "Parse input: NODES n and EDGE u v directives", "done": true },
+    { "step": "Implement iterative Tarjan's DFS with explicit call stack", "done": true },
+    { "step": "Build condensation DAG and topologically sort SCCs", "done": true },
+    { "step": "Output SCCs in canonical order: sinks first, tie-break by smallest node", "done": true },
+    { "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases", "done": true }
+  ],
+  "passes": true
+}

@@ -1,0 +1,446 @@
+// Red-Black Tree using parallel arrays
+// NIL sentinel = -[1], RED = [0], BLACK = [1]
+
+vals = []
+lefts = []
+rights = []
+parents = []
+colors = []
+tree_size = [0]
+root = [-1]
+
+fn new_node(v, color, par) {
+    vals << v
+    lefts << [-1]
+    rights << [-1]
+    parents << par
+    colors << color
+    idx = tree_size
+    tree_size = tree_size + [1]
+    <- idx
+}
+
+fn left_rotate(x) {
+    y = rights$x
+    // x's right = y's left
+    yl = lefts$y
+    rights$x = yl
+    if yl != [-1] {
+        parents$yl = x
+    }
+    // y's parent = x's parent
+    xp = parents$x
+    parents$y = xp
+    if xp == [-1] {
+        root = y
+    } else {
+        if lefts$xp == x {
+            lefts$xp = y
+        } else {
+            rights$xp = y
+        }
+    }
+    lefts$y = x
+    parents$x = y
+    <- [0]
+}
+
+fn right_rotate(x) {
+    y = lefts$x
+    yr = rights$y
+    lefts$x = yr
+    if yr != [-1] {
+        parents$yr = x
+    }
+    xp = parents$x
+    parents$y = xp
+    if xp == [-1] {
+        root = y
+    } else {
+        if lefts$xp == x {
+            lefts$xp = y
+        } else {
+            rights$xp = y
+        }
+    }
+    rights$y = x
+    parents$x = y
+    <- [0]
+}
+
+fn insert_fixup(z) {
+    d = [0]
+    uncle = [-1]
+    uncle_color = [1]
+    zp = [-1]
+    gp = [-1]
+    for {
+        zp = parents$z
+        if zp == [-1] { break }
+        if colors$zp == [1] { break }
+        // parent is red
+        gp = parents$zp
+        if gp == [-1] { break }
+        if zp == lefts$gp {
+            uncle = rights$gp
+            uncle_color = [1]
+            if uncle != [-1] {
+                uncle_color = colors$uncle
+            }
+            if uncle_color == [0] {
+                // uncle red: recolor
+                colors$zp = [1]
+                colors$uncle = [1]
+                colors$gp = [0]
+                z = gp
+            } else {
+                if z == rights$zp {
+                    z = zp
+                    d = left_rotate(z)
+                    zp = parents$z
+                    gp = parents$zp
+                }
+                colors$zp = [1]
+                colors$gp = [0]
+                d = right_rotate(gp)
+            }
+        } else {
+            uncle = lefts$gp
+            uncle_color = [1]
+            if uncle != [-1] {
+                uncle_color = colors$uncle
+            }
+            if uncle_color == [0] {
+                colors$zp = [1]
+                colors$uncle = [1]
+                colors$gp = [0]
+                z = gp
+            } else {
+                if z == lefts$zp {
+                    z = zp
+                    d = right_rotate(z)
+                    zp = parents$z
+                    gp = parents$zp
+                }
+                colors$zp = [1]
+                colors$gp = [0]
+                d = left_rotate(gp)
+            }
+        }
+    }
+    colors$root = [1]
+    <- [0]
+}
+
+fn rbt_insert(v) {
+    // BST insert
+    par = [-1]
+    cur = root
+    for {
+        if cur == [-1] { break }
+        par = cur
+        cv = vals$cur
+        if v < cv {
+            cur = lefts$cur
+        } else {
+            if v > cv {
+                cur = rights$cur
+            } else {
+                // duplicate, no-op
+                <- [0]
+            }
+        }
+    }
+    z = new_node(v, [0], par)
+    if par == [-1] {
+        root = z
+    } else {
+        pv = vals$par
+        if v < pv {
+            lefts$par = z
+        } else {
+            rights$par = z
+        }
+    }
+    d = insert_fixup(z)
+    <- [0]
+}
+
+fn tree_minimum(x) {
+    for {
+        l = lefts$x
+        if l == [-1] { break }
+        x = l
+    }
+    <- x
+}
+
+fn transplant(u, v) {
+    up = parents$u
+    if up == [-1] {
+        root = v
+    } else {
+        if u == lefts$up {
+            lefts$up = v
+        } else {
+            rights$up = v
+        }
+    }
+    if v != [-1] {
+        parents$v = up
+    }
+    <- [0]
+}
+
+fn delete_fixup(x, xp) {
+    d = [0]
+    sib = [-1]
+    sl_c = [1]
+    sr_c = [1]
+    sl = [-1]
+    sr = [-1]
+    sl2 = [-1]
+    sr2 = [-1]
+    x_color = [1]
+    // x might be NIL (-1), xp is its parent
+    for {
+        if x == root { break }
+        x_color = [1]
+        if x != [-1] {
+            x_color = colors$x
+        }
+        if x_color == [0] { break }
+
+        if x == lefts$xp {
+            sib = rights$xp
+            if sib != [-1] && colors$sib == [0] {
+                // case 1: sibling red
+                colors$sib = [1]
+                colors$xp = [0]
+                d = left_rotate(xp)
+                sib = rights$xp
+            }
+            sl_c = [1]
+            sr_c = [1]
+            if sib != [-1] {
+                sl = lefts$sib
+                sr = rights$sib
+                if sl != [-1] { sl_c = colors$sl }
+                if sr != [-1] { sr_c = colors$sr }
+            }
+            if sl_c == [1] && sr_c == [1] {
+                // case 2: both children black
+                if sib != [-1] { colors$sib = [0] }
+                x = xp
+                xp = parents$x
+            } else {
+                if sr_c == [1] {
+                    // case 3: near child red, far child black
+                    sl2 = lefts$sib
+                    if sl2 != [-1] { colors$sl2 = [1] }
+                    colors$sib = [0]
+                    d = right_rotate(sib)
+                    sib = rights$xp
+                }
+                // case 4: far child red
+                colors$sib = colors$xp
+                colors$xp = [1]
+                sr2 = rights$sib
+                if sr2 != [-1] { colors$sr2 = [1] }
+                d = left_rotate(xp)
+                x = root
+            }
+        } else {
+            // mirror
+            sib = lefts$xp
+            if sib != [-1] && colors$sib == [0] {
+                colors$sib = [1]
+                colors$xp = [0]
+                d = right_rotate(xp)
+                sib = lefts$xp
+            }
+            sl_c = [1]
+            sr_c = [1]
+            if sib != [-1] {
+                sl = lefts$sib
+                sr = rights$sib
+                if sr != [-1] { sr_c = colors$sr }
+                if sl != [-1] { sl_c = colors$sl }
+            }
+            if sl_c == [1] && sr_c == [1] {
+                if sib != [-1] { colors$sib = [0] }
+                x = xp
+                xp = parents$x
+            } else {
+                if sl_c == [1] {
+                    sr2 = rights$sib
+                    if sr2 != [-1] { colors$sr2 = [1] }
+                    colors$sib = [0]
+                    d = left_rotate(sib)
+                    sib = lefts$xp
+                }
+                colors$sib = colors$xp
+                colors$xp = [1]
+                sl2 = lefts$sib
+                if sl2 != [-1] { colors$sl2 = [1] }
+                d = right_rotate(xp)
+                x = root
+            }
+        }
+    }
+    if x != [-1] {
+        colors$x = [1]
+    }
+    <- [0]
+}
+
+fn rbt_delete(v) {
+    d = [0]
+    x = [-1]
+    xp = [-1]
+    // find node
+    cur = root
+    for {
+        if cur == [-1] { <- [0] }
+        cv = vals$cur
+        if v < cv {
+            cur = lefts$cur
+        } else {
+            if v > cv {
+                cur = rights$cur
+            } else {
+                break
+            }
+        }
+    }
+    z = cur
+    y = z
+    y_orig_color = colors$y
+    zl = lefts$z
+    zr = rights$z
+
+    if zl == [-1] {
+        x = zr
+        xp = parents$z
+        d = transplant(z, zr)
+        if zr != [-1] { xp = parents$zr }
+    } else {
+        if zr == [-1] {
+            x = zl
+            xp = parents$z
+            d = transplant(z, zl)
+            if zl != [-1] { xp = parents$zl }
+        } else {
+            y = tree_minimum(zr)
+            y_orig_color = colors$y
+            x = rights$y
+            xp = y
+            if parents$y == z {
+                if x != [-1] { parents$x = y }
+            } else {
+                xp = parents$y
+                d = transplant(y, rights$y)
+                rights$y = zr
+                parents$zr = y
+            }
+            d = transplant(z, y)
+            lefts$y = zl
+            parents$zl = y
+            colors$y = colors$z
+        }
+    }
+
+    if y_orig_color == [1] {
+        d = delete_fixup(x, xp)
+    }
+    <- [0]
+}
+
+fn rbt_search(v) {
+    cur = root
+    for {
+        if cur == [-1] { <- false }
+        cv = vals$cur
+        if v == cv { <- true }
+        if v < cv {
+            cur = lefts$cur
+        } else {
+            cur = rights$cur
+        }
+    }
+    <- false
+}
+
+fn inorder_collect(node, result) {
+    // iterative in-order
+    stack = []
+    cur = node
+    for {
+        for {
+            if cur == [-1] { break }
+            stack << cur
+            cur = lefts$cur
+        }
+        if #stack == [0] { break }
+        cur = >>stack
+        result << vals$cur
+        cur = rights$cur
+    }
+    <- result
+}
+
+// Pre-declare variables
+sl = [-1]
+sr = [-1]
+sl2 = [-1]
+sr2 = [-1]
+
+// Pre-declare main-loop variables
+v = [0]
+verr = [0]
+d = [0]
+result = []
+rlen = [0]
+
+// Parse and execute
+line, err = <|
+for {
+    if err != [0] { break }
+    parts = split(line, " ")
+    op = parts@0
+
+    if op == "INSERT" {
+        v, verr = to_num(parts@1)
+        d = rbt_insert(v)
+    } else {
+        if op == "DELETE" {
+            v, verr = to_num(parts@1)
+            d = rbt_delete(v)
+        } else {
+            if op == "SEARCH" {
+                v, verr = to_num(parts@1)
+                if rbt_search(v) {
+                    |> "TRUE\n"
+                } else {
+                    |> "FALSE\n"
+                }
+            } else {
+                if op == "INORDER" {
+                    result = []
+                    result = inorder_collect(root, result)
+                    rlen = #result
+                    i = [0]
+                    for {
+                        if i >= rlen { break }
+                        if i > [0] { |> " " }
+                        |> fmt_float(to_float(result$i), [0])
+                        i = i + [1]
+                    }
+                    |> "\n"
+                }
+            }
+        }
+    }
+
+    line, err = <|
+}

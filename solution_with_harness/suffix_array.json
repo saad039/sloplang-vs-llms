@@ -1,0 +1,13 @@
+{
+  "algorithm": "suffix_array",
+  "description": "Suffix array and LCP array construction with pattern search and occurrence counting",
+  "steps": [
+    { "step": "Parse BUILD command and extract string, convert to char array", "done": true },
+    { "step": "Build suffix array using naive sort of suffix indices", "done": true },
+    { "step": "Build LCP array by comparing adjacent sorted suffixes", "done": true },
+    { "step": "Implement binary search for SEARCH and COUNT queries", "done": true },
+    { "step": "Handle edge cases: empty string, empty pattern, single char", "done": true },
+    { "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases", "done": true }
+  ],
+  "passes": true
+}
