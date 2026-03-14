@@ -1,0 +1,47 @@
+{
+  "algorithm": "edmonds_blossom",
+  "description": "Maximum cardinality matching in a general undirected graph using Edmonds blossom algorithm with BFS-based augmenting path search and blossom contraction",
+  "steps": [
+    {
+      "step": "Parse input: read NODES n and EDGE u v lines, build adjacency list as nested array",
+      "done": true
+    },
+    {
+      "step": "Initialize match_arr with -[1] for all nodes (unmatched)",
+      "done": true
+    },
+    {
+      "step": "Implement find_base helper with chain-following for nested blossom support, and two-pass LCA finding for blossom detection",
+      "done": true
+    },
+    {
+      "step": "Implement blossom contraction: mark_path to update base_arr and parent pointers, re-enqueue all blossom vertices as outer",
+      "done": true
+    },
+    {
+      "step": "Implement augment_path: flip matched/unmatched edges along the alternating path from u to root",
+      "done": true
+    },
+    {
+      "step": "Implement BFS-based augmenting path search: for each exposed vertex, run BFS with outer/inner/unlabeled tracking, detect blossoms, find augmenting paths",
+      "done": true
+    },
+    {
+      "step": "Main loop: repeatedly find augmenting paths with stale match pointer cleanup between passes",
+      "done": true
+    },
+    {
+      "step": "Output: count matched edges, collect edges where i < match_arr[i], sort lexicographically, print with fmt_float",
+      "done": true
+    },
+    {
+      "step": "Handle edge cases: 0 nodes, no edges, isolated nodes, disconnected components",
+      "done": true
+    },
+    {
+      "step": "Review code against Sloplang book -- verify syntax, operators, control flow, and edge cases",
+      "done": true
+    }
+  ],
+  "passes": true
+}

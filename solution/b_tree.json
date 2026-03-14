@@ -1,0 +1,35 @@
+{
+  "algorithm": "b_tree",
+  "description": "B-Tree of configurable minimum degree t with insert, delete, search, and inorder traversal using parallel arrays for node storage",
+  "steps": [
+    {
+      "step": "Set up global parallel-array node storage (keys, children, leaf flags, key counts) and input parsing loop for ORDER, INSERT, DELETE, SEARCH, INORDER commands",
+      "done": true
+    },
+    {
+      "step": "Implement node creation helper and search function",
+      "done": true
+    },
+    {
+      "step": "Implement split_child and proactive split-on-the-way-down insertion",
+      "done": true
+    },
+    {
+      "step": "Implement inorder traversal with recursion",
+      "done": true
+    },
+    {
+      "step": "Implement full deletion: leaf delete, internal node delete (predecessor replacement), borrow from siblings, merge with siblings, cascading underflow fix",
+      "done": true
+    },
+    {
+      "step": "Implement output formatting for SEARCH (TRUE/FALSE) and INORDER (space-separated keys or blank line)",
+      "done": true
+    },
+    {
+      "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases",
+      "done": true
+    }
+  ],
+  "passes": true
+}

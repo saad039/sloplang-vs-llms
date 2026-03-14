@@ -1,0 +1,319 @@
+// A* Pathfinding on 2D grid, 8-directional movement
+// Euclidean heuristic, corner-cutting disallowed
+
+// ---- Parse input ----
+
+// Read ROWS
+line, err = <|
+parts = split(line, " ")
+rows_val, nerr = to_num(parts@1)
+rows = rows_val
+
+// Read COLS
+line, err = <|
+parts = split(line, " ")
+cols_val, nerr = to_num(parts@1)
+cols = cols_val
+
+total = rows * cols
+
+// Read grid into flat array (0=passable, 1=blocked)
+grid = []
+r = [0]
+for {
+    if r >= rows { break }
+    line, err = <|
+    parts = split(line, " ")
+    c = [0]
+    for {
+        if c >= cols { break }
+        cell = parts$c
+        if cell == "#" {
+            grid << [1]
+        } else {
+            grid << [0]
+        }
+        c = c + [1]
+    }
+    r = r + [1]
+}
+
+// Read START
+line, err = <|
+parts = split(line, " ")
+sr, nerr = to_num(parts@1)
+sc, nerr = to_num(parts@2)
+start_row = sr
+start_col = sc
+
+// Read GOAL
+line, err = <|
+parts = split(line, " ")
+gr, nerr = to_num(parts@1)
+gc, nerr = to_num(parts@2)
+goal_row = gr
+goal_col = gc
+
+start_idx = start_row * cols + start_col
+goal_idx = goal_row * cols + goal_col
+
+// ---- Edge case: start or goal blocked ----
+if grid$start_idx == [1] {
+    |> "NO PATH\n"
+    exit([0])
+}
+if grid$goal_idx == [1] {
+    |> "NO PATH\n"
+    exit([0])
+}
+
+// ---- Edge case: start == goal ----
+if start_idx == goal_idx {
+    |> "0.000000\n"
+    |> fmt_float(start_row, [0])
+    |> " "
+    |> fmt_float(start_col, [0])
+    |> "\n"
+    exit([0])
+}
+
+// ---- Heuristic: Euclidean distance ----
+fn heuristic(idx) {
+    r_val = idx / cols
+    c_val = idx % cols
+    dr = to_float(r_val) - to_float(goal_row)
+    dc = to_float(c_val) - to_float(goal_col)
+    <- (dr * dr + dc * dc) ** [0.5]
+}
+
+// ---- Direction offsets: dr, dc for 8 directions ----
+// 0=up, 1=down, 2=left, 3=right, 4=up-left, 5=up-right, 6=down-left, 7=down-right
+dir_dr = [-1, 1, 0, 0, -1, -1, 1, 1]
+dir_dc = [0, 0, -1, 1, -1, 1, -1, 1]
+// cost: cardinal=1.0, diagonal=sqrt(2)
+sqrt2 = [2.0] ** [0.5]
+dir_cost_card = [1.0]
+// We'll compute cost per direction in the loop
+
+// ---- Initialize A* data structures ----
+// g_cost: float64 array, size=total, init to huge value
+// f_cost: float64 array, size=total, init to huge value
+// came_from: int64 array, size=total, init to -1
+// closed: int64 array, size=total, init to 0
+// in_open: int64 array, size=total, init to 0
+
+big = [1.0e18]
+
+g_cost = []
+f_cost = []
+came_from = []
+closed = []
+in_open = []
+
+i = [0]
+for {
+    if i >= total { break }
+    g_cost << [1.0e18]
+    f_cost << [1.0e18]
+    came_from << [-1]
+    closed << [0]
+    in_open << [0]
+    i = i + [1]
+}
+
+// Set start node
+g_cost$start_idx = [0.0]
+h_start = heuristic(start_idx)
+f_cost$start_idx = h_start
+
+// Open set as array of indices
+open_set = []
+open_set << start_idx
+in_open$start_idx = [1]
+
+found = []
+
+// ---- A* main loop ----
+for {
+    open_len = #open_set
+    if open_len == [0] { break }
+
+    // Find node in open_set with smallest f
+    best_i = [0]
+    first_node = open_set@0
+    best_f = f_cost$first_node
+    si = [1]
+    for {
+        if si >= open_len { break }
+        candidate = open_set$si
+        cf = f_cost$candidate
+        if cf < best_f {
+            best_f = cf
+            best_i = si
+        }
+        si = si + [1]
+    }
+
+    current = open_set$best_i
+    // Remove from open set
+    _removed = open_set ~@ best_i
+    in_open$current = [0]
+    closed$current = [1]
+
+    // Check if goal
+    if current == goal_idx {
+        found = [1]
+        break
+    }
+
+    // Current row, col
+    cur_r = current / cols
+    cur_c = current % cols
+
+    // Expand neighbors (8 directions)
+    d = [0]
+    for {
+        if d >= [8] { break }
+        dr = dir_dr$d
+        dc = dir_dc$d
+
+        nr = cur_r + dr
+        nc = cur_c + dc
+
+        // Bounds check
+        valid = [1]
+        if nr < [0] {
+            valid = []
+        }
+        if valid == [1] {
+            if nr >= rows {
+                valid = []
+            }
+        }
+        if valid == [1] {
+            if nc < [0] {
+                valid = []
+            }
+        }
+        if valid == [1] {
+            if nc >= cols {
+                valid = []
+            }
+        }
+
+        if valid == [1] {
+            nidx = nr * cols + nc
+
+            // Check not blocked
+            if grid$nidx == [1] {
+                valid = []
+            }
+
+            if valid == [1] {
+                // Check not closed
+                if closed$nidx == [1] {
+                    valid = []
+                }
+            }
+
+            // Corner-cutting check for diagonal moves
+            if valid == [1] {
+                is_diag = []
+                if dr != [0] {
+                    if dc != [0] {
+                        is_diag = [1]
+                    }
+                }
+                if is_diag == [1] {
+                    // Check (cur_r + dr, cur_c) and (cur_r, cur_c + dc)
+                    adj1_idx = (cur_r + dr) * cols + cur_c
+                    adj2_idx = cur_r * cols + (cur_c + dc)
+                    if grid$adj1_idx == [1] {
+                        valid = []
+                    }
+                    if valid == [1] {
+                        if grid$adj2_idx == [1] {
+                            valid = []
+                        }
+                    }
+                }
+            }
+
+            if valid == [1] {
+                // Compute move cost
+                is_diag2 = []
+                if dr != [0] {
+                    if dc != [0] {
+                        is_diag2 = [1]
+                    }
+                }
+                move_cost = [1.0]
+                if is_diag2 == [1] {
+                    move_cost = sqrt2
+                }
+
+                tentative_g = g_cost$current + move_cost
+
+                if tentative_g < g_cost$nidx {
+                    g_cost$nidx = tentative_g
+                    h_val = heuristic(nidx)
+                    f_cost$nidx = tentative_g + h_val
+                    came_from$nidx = current
+
+                    if in_open$nidx != [1] {
+                        open_set << nidx
+                        in_open$nidx = [1]
+                    }
+                }
+            }
+        }
+
+        d = d + [1]
+    }
+}
+
+// ---- Output ----
+if found != [1] {
+    |> "NO PATH\n"
+    exit([0])
+}
+
+// Reconstruct path
+path = []
+cur = goal_idx
+for {
+    path << cur
+    if cur == start_idx { break }
+    cur = came_from$cur
+}
+
+// Reverse path
+path_len = #path
+half = path_len / [2]
+ri = [0]
+for {
+    if ri >= half { break }
+    other = path_len - [1] - ri
+    tmp = path$ri
+    path$ri = path$other
+    path$other = tmp
+    ri = ri + [1]
+}
+
+// Output cost
+|> fmt_float(g_cost$goal_idx, [6])
+|> "\n"
+
+// Output path coordinates
+pi = [0]
+for {
+    if pi >= path_len { break }
+    node = path$pi
+    node_r = node / cols
+    node_c = node % cols
+    |> fmt_float(node_r, [0])
+    |> " "
+    |> fmt_float(node_c, [0])
+    |> "\n"
+    pi = pi + [1]
+}

@@ -1,0 +1,468 @@
+// Delaunay Triangulation — Bowyer-Watson Algorithm
+// All arithmetic in float64
+
+// ========== Helper functions ==========
+
+fn abs_f(x) {
+    if x < [0.0] { <- -x }
+    <- x
+}
+
+fn min_f(a, b) {
+    if a < b { <- a }
+    <- b
+}
+
+fn max_f(a, b) {
+    if a > b { <- a }
+    <- b
+}
+
+// Orientation test: returns positive if CCW, negative if CW, zero if collinear
+fn orient2d(ax, ay, bx, by, cx, cy) {
+    <- (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+}
+
+// In-circumcircle test: returns true if point (px,py) is strictly inside
+// the circumcircle of triangle (ax,ay),(bx,by),(cx,cy)
+// Uses determinant method. Works for any winding order.
+fn in_circle(ax, ay, bx, by, cx, cy, px, py) {
+    dx = ax - px
+    dy = ay - py
+    ex = bx - px
+    ey = by - py
+    fx = cx - px
+    fy = cy - py
+
+    dxsq = dx * dx + dy * dy
+    exsq = ex * ex + ey * ey
+    fxsq = fx * fx + fy * fy
+
+    det = dx * (ey * fxsq - fy * exsq) - dy * (ex * fxsq - fx * exsq) + dxsq * (ex * fy - fx * ey)
+
+    // If triangle is CCW, det > 0 means inside. If CW, det < 0 means inside.
+    // We check orientation and adjust.
+    ori = orient2d(ax, ay, bx, by, cx, cy)
+    if ori > [0.0] {
+        if det > [0.0] { <- [1] }
+        <- []
+    } else {
+        if det < [0.0] { <- [1] }
+        <- []
+    }
+}
+
+// Check if all unique points are collinear
+fn all_collinear(px, py, n) {
+    if n < [3] { <- [1] }
+    i = [2]
+    for {
+        if i >= n { break }
+        o = orient2d(px@0, py@0, px@1, py@1, px$i, py$i)
+        if abs_f(o) > [1.0e-10] { <- [] }
+        i = i + [1]
+    }
+    <- [1]
+}
+
+// ========== Sorting helpers ==========
+
+// Sort 3 indices ascending, return as 3-element array
+fn sort3(a, b, c) {
+    // bubble sort 3 elements
+    x = a
+    y = b
+    z = c
+    if x > y {
+        tmp = x
+        x = y
+        y = tmp
+    }
+    if y > z {
+        tmp = y
+        y = z
+        z = tmp
+    }
+    if x > y {
+        tmp = x
+        x = y
+        y = tmp
+    }
+    <- [x, y, z]
+}
+
+// ========== Main program ==========
+
+// Read header
+hdr_line, herr = <|
+if herr != [0] {
+    |> "\n"
+    exit([0])
+}
+hdr_parts = split(hdr_line, " ")
+n_str = hdr_parts@1
+nval, nerr = to_num(n_str)
+if nerr != [0] {
+    |> "\n"
+    exit([0])
+}
+n = nval
+
+// Read points
+raw_x = []
+raw_y = []
+i = [0]
+for {
+    if i >= n { break }
+    line, lerr = <|
+    if lerr != [0] { break }
+    parts = split(line, " ")
+    xv, xerr = to_num(parts@0)
+    yv, yerr = to_num(parts@1)
+    if xerr != [0] || yerr != [0] { break }
+    xv = to_float(xv)
+    yv = to_float(yv)
+    raw_x << xv
+    raw_y << yv
+    i = i + [1]
+}
+n = #raw_x
+
+// Degenerate: fewer than 3 points
+if n < [3] {
+    |> "\n"
+    exit([0])
+}
+
+// Deduplicate points: keep first occurrence
+// uniq_x, uniq_y = unique point coordinates
+// orig_idx = for each unique point, its original index
+// remap = for each original point, its unique-point index
+uniq_x = []
+uniq_y = []
+orig_idx = []
+remap = []
+seen{} = []
+i = [0]
+for {
+    if i >= n { break }
+    xi = raw_x$i
+    yi = raw_y$i
+    // Build key string
+    .> "/tmp/slop_dk.txt" fmt_float(xi, [10])
+    .>> "/tmp/slop_dk.txt" "_"
+    .>> "/tmp/slop_dk.txt" fmt_float(yi, [10])
+    kdata, kderr = <. "/tmp/slop_dk.txt"
+    if ##seen ?? kdata {
+        // duplicate — map to existing unique index
+        remap << seen$kdata
+    } else {
+        uid = #uniq_x
+        uniq_x << xi
+        uniq_y << yi
+        orig_idx << i
+        seen$kdata = uid
+        remap << uid
+    }
+    i = i + [1]
+}
+
+un = #uniq_x
+
+// Degenerate: fewer than 3 unique points
+if un < [3] {
+    |> "\n"
+    exit([0])
+}
+
+// Check collinearity
+if all_collinear(uniq_x, uniq_y, un) {
+    |> "\n"
+    exit([0])
+}
+
+// ========== Bowyer-Watson ==========
+
+// Find bounding box
+minx = uniq_x@0
+maxx = uniq_x@0
+miny = uniq_y@0
+maxy = uniq_y@0
+i = [1]
+for {
+    if i >= un { break }
+    cx = uniq_x$i
+    cy = uniq_y$i
+    minx = min_f(minx, cx)
+    maxx = max_f(maxx, cx)
+    miny = min_f(miny, cy)
+    maxy = max_f(maxy, cy)
+    i = i + [1]
+}
+
+dx = maxx - minx
+dy = maxy - miny
+dmax = max_f(dx, dy)
+if dmax < [1.0e-10] {
+    dmax = [1.0]
+}
+midx = (minx + maxx) / [2.0]
+midy = (miny + maxy) / [2.0]
+
+// Super-triangle vertices (indices: un, un+1, un+2 in the point arrays)
+// Make it very large
+s1x = midx - [20.0] * dmax
+s1y = midy - [10.0] * dmax
+s2x = midx + [20.0] * dmax
+s2y = midy - [10.0] * dmax
+s3x = midx
+s3y = midy + [20.0] * dmax
+
+// Add super-triangle points to arrays
+all_x = []
+all_y = []
+i = [0]
+for {
+    if i >= un { break }
+    all_x << uniq_x$i
+    all_y << uniq_y$i
+    i = i + [1]
+}
+all_x << s1x
+all_y << s1y
+all_x << s2x
+all_y << s2y
+all_x << s3x
+all_y << s3y
+
+// Triangle list: each triangle stored as 3 consecutive indices in tri_arr
+// tri_arr = [t0_a, t0_b, t0_c, t1_a, t1_b, t1_c, ...]
+tri_arr = []
+tri_arr << un
+nplus1 = un + [1]
+tri_arr << nplus1
+nplus2 = un + [2]
+tri_arr << nplus2
+
+// Insert each unique point
+pi = [0]
+for {
+    if pi >= un { break }
+    px = all_x$pi
+    py = all_y$pi
+
+    // Find all bad triangles (circumcircle contains pi)
+    bad = []
+    ntri = #tri_arr / [3]
+    ti = [0]
+    for {
+        if ti >= ntri { break }
+        base = ti * [3]
+        b1 = base + [1]
+        b2 = base + [2]
+        ia = tri_arr$base
+        ib = tri_arr$b1
+        ic = tri_arr$b2
+        ax = all_x$ia
+        ay = all_y$ia
+        bx = all_x$ib
+        by = all_y$ib
+        cxx = all_x$ic
+        cyy = all_y$ic
+        if in_circle(ax, ay, bx, by, cxx, cyy, px, py) {
+            bad << ti
+        }
+        ti = ti + [1]
+    }
+
+    // Collect boundary edges of the polygonal hole
+    // An edge is on the boundary if it belongs to exactly one bad triangle
+    // For each bad triangle, check each of its 3 edges
+    boundary_a = []
+    boundary_b = []
+    bi = [0]
+    nbad = #bad
+    for {
+        if bi >= nbad { break }
+        bti = bad$bi
+        bbase = bti * [3]
+        bb1 = bbase + [1]
+        bb2 = bbase + [2]
+        v0 = tri_arr$bbase
+        v1 = tri_arr$bb1
+        v2 = tri_arr$bb2
+
+        // 3 edges: (v0,v1), (v1,v2), (v2,v0)
+        edges_a = [v0, v1, v2]
+        edges_b = [v1, v2, v0]
+
+        ei = [0]
+        for {
+            if ei >= [3] { break }
+            ea = edges_a$ei
+            eb = edges_b$ei
+
+            // Check if this edge is shared with another bad triangle
+            shared = []
+            bj = [0]
+            for {
+                if bj >= nbad { break }
+                if bj != bi {
+                    btj = bad$bj
+                    bjbase = btj * [3]
+                    bjb1 = bjbase + [1]
+                    bjb2 = bjbase + [2]
+                    w0 = tri_arr$bjbase
+                    w1 = tri_arr$bjb1
+                    w2 = tri_arr$bjb2
+                    // Check if edge (ea,eb) matches any edge of this triangle
+                    // Edge match: same pair regardless of order
+                    if (ea == w0 && eb == w1) || (ea == w1 && eb == w0) {
+                        shared = [1]
+                    }
+                    if (ea == w1 && eb == w2) || (ea == w2 && eb == w1) {
+                        shared = [1]
+                    }
+                    if (ea == w2 && eb == w0) || (ea == w0 && eb == w2) {
+                        shared = [1]
+                    }
+                }
+                bj = bj + [1]
+            }
+            if shared == [] {
+                boundary_a << ea
+                boundary_b << eb
+            }
+            ei = ei + [1]
+        }
+        bi = bi + [1]
+    }
+
+    // Remove bad triangles (from back to front to keep indices valid)
+    // Sort bad indices descending
+    nbad2 = #bad
+    si = [0]
+    for {
+        if si >= nbad2 { break }
+        sj = si + [1]
+        for {
+            if sj >= nbad2 { break }
+            if bad$si < bad$sj {
+                tmpb = bad$si
+                bad$si = bad$sj
+                bad$sj = tmpb
+            }
+            sj = sj + [1]
+        }
+        si = si + [1]
+    }
+    ri = [0]
+    for {
+        if ri >= nbad2 { break }
+        rr = bad$ri
+        ridx = rr * [3]
+        ridx2 = ridx + [2]
+        removed1 = tri_arr ~@ ridx2
+        ridx1 = ridx + [1]
+        removed2 = tri_arr ~@ ridx1
+        removed3 = tri_arr ~@ ridx
+        ri = ri + [1]
+    }
+
+    // Create new triangles from boundary edges to new point
+    nbe = #boundary_a
+    bei = [0]
+    for {
+        if bei >= nbe { break }
+        tri_arr << boundary_a$bei
+        tri_arr << boundary_b$bei
+        tri_arr << pi
+        bei = bei + [1]
+    }
+
+    pi = pi + [1]
+}
+
+// Remove triangles that reference super-triangle vertices
+final_tris = []
+ntri = #tri_arr / [3]
+ti = [0]
+for {
+    if ti >= ntri { break }
+    base = ti * [3]
+    b1 = base + [1]
+    b2 = base + [2]
+    ia = tri_arr$base
+    ib = tri_arr$b1
+    ic = tri_arr$b2
+    // Check if any vertex is a super-triangle vertex
+    is_super = []
+    if ia >= un { is_super = [1] }
+    if ib >= un { is_super = [1] }
+    if ic >= un { is_super = [1] }
+    if is_super == [] {
+        // Map unique indices back to original indices
+        oa = orig_idx$ia
+        ob = orig_idx$ib
+        oc = orig_idx$ic
+        // Sort the 3 indices ascending
+        sorted = sort3(oa, ob, oc)
+        final_tris <<< sorted
+    }
+    ti = ti + [1]
+}
+
+// Sort triangles lexicographically
+nft = #final_tris
+si = [0]
+for {
+    if si >= nft { break }
+    sj = si + [1]
+    for {
+        if sj >= nft { break }
+        ta = final_tris$si
+        tb = final_tris$sj
+        // Compare lexicographically
+        do_swap = []
+        if ta@0 > tb@0 {
+            do_swap = [1]
+        } else {
+            if ta@0 == tb@0 {
+                if ta@1 > tb@1 {
+                    do_swap = [1]
+                } else {
+                    if ta@1 == tb@1 {
+                        if ta@2 > tb@2 {
+                            do_swap = [1]
+                        }
+                    }
+                }
+            }
+        }
+        if do_swap == [1] {
+            tmp_s = final_tris$si
+            final_tris$si = final_tris$sj
+            final_tris$sj = tmp_s
+        }
+        sj = sj + [1]
+    }
+    si = si + [1]
+}
+
+// Output
+if nft == [0] {
+    |> "\n"
+} else {
+    oi = [0]
+    for {
+        if oi >= nft { break }
+        tri = final_tris$oi
+        |> fmt_float(tri@0, [0])
+        |> " "
+        |> fmt_float(tri@1, [0])
+        |> " "
+        |> fmt_float(tri@2, [0])
+        |> "\n"
+        oi = oi + [1]
+    }
+}

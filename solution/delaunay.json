@@ -1,0 +1,39 @@
+{
+  "algorithm": "delaunay",
+  "description": "Bowyer-Watson incremental Delaunay Triangulation with super-triangle, circumcircle test, deduplication, and lexicographic output",
+  "steps": [
+    {
+      "step": "Parse input: read POINTS n, read n coordinate pairs as float64, deduplicate points keeping first-occurrence indices",
+      "done": true
+    },
+    {
+      "step": "Handle degenerate cases: fewer than 3 unique points or all points collinear — output blank line",
+      "done": true
+    },
+    {
+      "step": "Compute super-triangle that encloses all points with generous margin",
+      "done": true
+    },
+    {
+      "step": "Implement circumcircle-contains-point test (in-circle test) using determinant method, all in float64",
+      "done": true
+    },
+    {
+      "step": "Implement Bowyer-Watson incremental insertion: for each point find bad triangles, compute boundary polygon, re-triangulate",
+      "done": true
+    },
+    {
+      "step": "Remove super-triangle vertices and any triangles referencing them, remap indices to original input indices",
+      "done": true
+    },
+    {
+      "step": "Sort triangle vertex indices ascending within each triangle, then sort triangles lexicographically, output results",
+      "done": true
+    },
+    {
+      "step": "Review code against Sloplang book — verify syntax, operators, control flow, and edge cases",
+      "done": true
+    }
+  ],
+  "passes": true
+}

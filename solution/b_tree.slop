@@ -1,0 +1,625 @@
+// B-Tree implementation in Sloplang
+// Configurable minimum degree t
+// Operations: INSERT, DELETE, SEARCH, INORDER
+
+// Global state: parallel arrays for node storage
+// node_keys$i     = array of keys (nested array, reference semantics)
+// node_children$i = array of child indices (nested array, reference semantics)
+// node_leaf$i     = [1] if leaf, [] if not (nested element)
+// node_nkeys$i    = [count] number of keys (nested element)
+node_keys = []
+node_children = []
+node_leaf = []
+node_nkeys = []
+node_count = [0]
+root = [-1]
+t_val = [2]
+
+// create_node: allocate a new node, return its index
+fn create_node(is_leaf_flag) {
+    idx = node_count
+    node_count = node_count + [1]
+    node_keys <<< []
+    node_children <<< []
+    node_leaf <<< is_leaf_flag
+    node_nkeys <<< [0]
+    <- idx
+}
+
+// get_key: get key at position j in node ni
+fn get_key(ni, j) {
+    ks = node_keys$ni
+    <- ks$j
+}
+
+// set_key: set key at position j in node ni
+fn set_key(ni, j, kval) {
+    ks = node_keys$ni
+    ks$j = kval
+    <- []
+}
+
+// get_child: get child index at position j in node ni
+fn get_child(ni, j) {
+    ch = node_children$ni
+    <- ch$j
+}
+
+// get_nkeys: get number of keys in node ni
+fn get_nkeys(ni) {
+    <- node_nkeys$ni
+}
+
+// set_nkeys: set number of keys in node ni
+fn set_nkeys(ni, nval) {
+    node_nkeys$ni = nval
+    <- []
+}
+
+// is_leaf_node: check if node ni is a leaf
+fn is_leaf_node(ni) {
+    lf = node_leaf$ni
+    if lf == [1] {
+        <- [1]
+    }
+    <- []
+}
+
+// insert_key_at: insert key into node ni's keys at position pos
+fn insert_key_at(ni, pos, ikey) {
+    ks = node_keys$ni
+    n = get_nkeys(ni)
+    // Append placeholder to expand array
+    ks << [0]
+    // Shift right from n-1 down to pos
+    i = n - [1]
+    for {
+        if i < pos { break }
+        v = ks$i
+        nxt = i + [1]
+        ks$nxt = v
+        i = i - [1]
+    }
+    ks$pos = ikey
+    set_nkeys(ni, n + [1])
+    <- []
+}
+
+// insert_child_at: insert child index into node ni's children at position pos
+fn insert_child_at(ni, pos, cidx) {
+    ch = node_children$ni
+    chlen = #ch
+    ch << [0]
+    i = chlen - [1]
+    for {
+        if i < pos { break }
+        v = ch$i
+        nxt = i + [1]
+        ch$nxt = v
+        i = i - [1]
+    }
+    ch$pos = cidx
+    <- []
+}
+
+// remove_key_at: remove key at position pos from node ni, return it
+fn remove_key_at(ni, pos) {
+    ks = node_keys$ni
+    n = get_nkeys(ni)
+    removed = ks$pos
+    i = pos + [1]
+    for {
+        if i >= n { break }
+        v = ks$i
+        prev = i - [1]
+        ks$prev = v
+        i = i + [1]
+    }
+    dummy = >>ks
+    set_nkeys(ni, n - [1])
+    <- removed
+}
+
+// remove_child_at: remove child at position pos from node ni, return it
+fn remove_child_at(ni, pos) {
+    ch = node_children$ni
+    chlen = #ch
+    removed = ch$pos
+    i = pos + [1]
+    for {
+        if i >= chlen { break }
+        v = ch$i
+        prev = i - [1]
+        ch$prev = v
+        i = i + [1]
+    }
+    dummy = >>ch
+    <- removed
+}
+
+// search_key: search for key in subtree rooted at ni
+fn search_key(ni, skey) {
+    if ni == [-1] {
+        <- []
+    }
+    n = get_nkeys(ni)
+    i = [0]
+    for {
+        if i >= n { break }
+        ki = get_key(ni, i)
+        if ki >= skey { break }
+        i = i + [1]
+    }
+    if i < n {
+        ki2 = get_key(ni, i)
+        if ki2 == skey {
+            <- [1]
+        }
+    }
+    lf = is_leaf_node(ni)
+    if lf {
+        <- []
+    }
+    child = get_child(ni, i)
+    <- search_key(child, skey)
+}
+
+// split_child: split full child y at child_pos of parent x
+fn split_child(x, child_pos) {
+    y = get_child(x, child_pos)
+    mid = t_val - [1]
+    mid_key = get_key(y, mid)
+
+    y_lf = is_leaf_node(y)
+    z = create_node(y_lf)
+
+    // Copy keys [t .. 2t-2] from y to z
+    two_t_m1 = t_val * [2] - [1]
+    src = t_val
+    for {
+        if src >= two_t_m1 { break }
+        k = get_key(y, src)
+        zks = node_keys$z
+        zks << k
+        zn = get_nkeys(z)
+        set_nkeys(z, zn + [1])
+        src = src + [1]
+    }
+
+    // If not leaf, copy children [t .. 2t-1] from y to z
+    if !y_lf {
+        two_t = t_val * [2]
+        src2 = t_val
+        for {
+            if src2 >= two_t { break }
+            c = get_child(y, src2)
+            zch = node_children$z
+            zch << c
+            src2 = src2 + [1]
+        }
+    }
+
+    // Truncate y's keys to first t-1
+    yks = node_keys$y
+    for {
+        yklen = #yks
+        if yklen <= mid { break }
+        dummy = >>yks
+    }
+    set_nkeys(y, mid)
+
+    // If not leaf, truncate y's children to first t
+    if !y_lf {
+        ych = node_children$y
+        for {
+            ychlen = #ych
+            if ychlen <= t_val { break }
+            dummy2 = >>ych
+        }
+    }
+
+    // Insert mid_key into parent
+    insert_key_at(x, child_pos, mid_key)
+    cp1 = child_pos + [1]
+    insert_child_at(x, cp1, z)
+    <- []
+}
+
+// bt_insert: insert key into B-tree with proactive splitting
+fn bt_insert(bkey) {
+    if root == [-1] {
+        r = create_node([1])
+        rks = node_keys$r
+        rks << bkey
+        set_nkeys(r, [1])
+        root = r
+        <- []
+    }
+
+    // Duplicate check
+    found = search_key(root, bkey)
+    if found {
+        <- []
+    }
+
+    max_keys = t_val * [2] - [1]
+
+    // If root is full, split it
+    rn = get_nkeys(root)
+    if rn == max_keys {
+        new_root = create_node([0])
+        nrch = node_children$new_root
+        nrch << root
+        split_child(new_root, [0])
+        root = new_root
+    }
+
+    // Walk down, splitting full children proactively
+    cur = root
+    for {
+        n = get_nkeys(cur)
+        lf = is_leaf_node(cur)
+        if lf {
+            pos = [0]
+            for {
+                if pos >= n { break }
+                kp = get_key(cur, pos)
+                if kp > bkey { break }
+                pos = pos + [1]
+            }
+            insert_key_at(cur, pos, bkey)
+            break
+        }
+        // Find child to descend into
+        i = [0]
+        for {
+            if i >= n { break }
+            ki = get_key(cur, i)
+            if bkey < ki { break }
+            i = i + [1]
+        }
+        child = get_child(cur, i)
+        cn = get_nkeys(child)
+        if cn == max_keys {
+            split_child(cur, i)
+            sk = get_key(cur, i)
+            if bkey > sk {
+                i = i + [1]
+            }
+            child = get_child(cur, i)
+        }
+        cur = child
+    }
+    <- []
+}
+
+// get_predecessor: largest key in subtree rooted at ni
+fn get_predecessor(ni) {
+    cur = ni
+    for {
+        lf = is_leaf_node(cur)
+        if lf { break }
+        cn = get_nkeys(cur)
+        cur = get_child(cur, cn)
+    }
+    n = get_nkeys(cur)
+    last = n - [1]
+    <- get_key(cur, last)
+}
+
+// get_successor: smallest key in subtree rooted at ni
+fn get_successor(ni) {
+    cur = ni
+    for {
+        lf = is_leaf_node(cur)
+        if lf { break }
+        cur = get_child(cur, [0])
+    }
+    <- get_key(cur, [0])
+}
+
+// merge_children: merge children at pos and pos+1 in node ni
+fn merge_children(ni, pos) {
+    left = get_child(ni, pos)
+    rpos = pos + [1]
+    right = get_child(ni, rpos)
+
+    sep = get_key(ni, pos)
+
+    // Append separator to left
+    lks = node_keys$left
+    lks << sep
+    ln = get_nkeys(left)
+    set_nkeys(left, ln + [1])
+
+    // Append all keys from right to left
+    rn = get_nkeys(right)
+    ri = [0]
+    for {
+        if ri >= rn { break }
+        rk = get_key(right, ri)
+        lks2 = node_keys$left
+        lks2 << rk
+        ln2 = get_nkeys(left)
+        set_nkeys(left, ln2 + [1])
+        ri = ri + [1]
+    }
+
+    // If not leaf, append all children from right to left
+    left_lf = is_leaf_node(left)
+    if !left_lf {
+        rch = node_children$right
+        rchlen = #rch
+        rci = [0]
+        for {
+            if rci >= rchlen { break }
+            rc = rch$rci
+            lch = node_children$left
+            lch << rc
+            rci = rci + [1]
+        }
+    }
+
+    // Remove separator and right child from parent
+    dummy = remove_key_at(ni, pos)
+    dummy2 = remove_child_at(ni, rpos)
+    <- []
+}
+
+// fill_child: ensure child at idx in node ni has >= t keys
+fn fill_child(ni, idx) {
+    min_keys = t_val - [1]
+    n = get_nkeys(ni)
+
+    // Try borrow from left sibling
+    if idx > [0] {
+        left_sib_pos = idx - [1]
+        left_sib = get_child(ni, left_sib_pos)
+        left_n = get_nkeys(left_sib)
+        if left_n > min_keys {
+            child = get_child(ni, idx)
+            sep_key = get_key(ni, left_sib_pos)
+            insert_key_at(child, [0], sep_key)
+            lk_pos = left_n - [1]
+            lk = get_key(left_sib, lk_pos)
+            set_key(ni, left_sib_pos, lk)
+            dummy = remove_key_at(left_sib, lk_pos)
+            child_lf = is_leaf_node(child)
+            if !child_lf {
+                lch = node_children$left_sib
+                lchlen = #lch
+                lc_pos = lchlen - [1]
+                lc = remove_child_at(left_sib, lc_pos)
+                insert_child_at(child, [0], lc)
+            }
+            <- [1]
+        }
+    }
+
+    // Try borrow from right sibling
+    right_pos = idx + [1]
+    if right_pos <= n {
+        right_sib = get_child(ni, right_pos)
+        right_n = get_nkeys(right_sib)
+        if right_n > min_keys {
+            child2 = get_child(ni, idx)
+            cn2 = get_nkeys(child2)
+            sep_key2 = get_key(ni, idx)
+            insert_key_at(child2, cn2, sep_key2)
+            fk = get_key(right_sib, [0])
+            set_key(ni, idx, fk)
+            dummy2 = remove_key_at(right_sib, [0])
+            child_lf2 = is_leaf_node(child2)
+            if !child_lf2 {
+                fc = remove_child_at(right_sib, [0])
+                cch = node_children$child2
+                cch << fc
+            }
+            <- [1]
+        }
+    }
+
+    // Merge with a sibling
+    if idx > [0] {
+        merge_idx = idx - [1]
+        merge_children(ni, merge_idx)
+    } else {
+        merge_children(ni, idx)
+    }
+    <- [1]
+}
+
+// bt_delete: delete key from subtree rooted at ni
+fn bt_delete(ni, dkey) {
+    n = get_nkeys(ni)
+
+    // Find position of key
+    i = [0]
+    for {
+        if i >= n { break }
+        ki = get_key(ni, i)
+        if ki >= dkey { break }
+        i = i + [1]
+    }
+
+    // Check if key is here
+    found_here = []
+    if i < n {
+        ki2 = get_key(ni, i)
+        if ki2 == dkey {
+            found_here = [1]
+        }
+    }
+
+    lf = is_leaf_node(ni)
+
+    if found_here {
+        if lf {
+            // Case 1: leaf deletion
+            dummy = remove_key_at(ni, i)
+            <- []
+        }
+        // Case 2: internal node
+        left_child = get_child(ni, i)
+        left_cn = get_nkeys(left_child)
+        if left_cn >= t_val {
+            pred = get_predecessor(left_child)
+            set_key(ni, i, pred)
+            bt_delete(left_child, pred)
+            <- []
+        }
+        ri2 = i + [1]
+        right_child = get_child(ni, ri2)
+        right_cn = get_nkeys(right_child)
+        if right_cn >= t_val {
+            succ = get_successor(right_child)
+            set_key(ni, i, succ)
+            bt_delete(right_child, succ)
+            <- []
+        }
+        // Both children have t-1 keys: merge them
+        merge_children(ni, i)
+        bt_delete(left_child, dkey)
+        <- []
+    }
+
+    // Key not in this node
+    if lf {
+        <- []
+    }
+
+    // Ensure child i has >= t keys before descending
+    child = get_child(ni, i)
+    cn3 = get_nkeys(child)
+    if cn3 < t_val {
+        // Remember old nkeys to detect merge
+        old_n = n
+        fill_child(ni, i)
+        new_n = get_nkeys(ni)
+        // If a merge happened (nkeys decreased) and we merged with left (idx > 0
+        // and we didn't borrow), the target child shifted left
+        if new_n < old_n {
+            if i > [0] {
+                i = i - [1]
+            }
+        }
+        child = get_child(ni, i)
+    }
+    bt_delete(child, dkey)
+    <- []
+}
+
+// bt_delete_entry: entry point for deletion with root fix
+fn bt_delete_entry(delkey) {
+    if root == [-1] {
+        <- []
+    }
+    found = search_key(root, delkey)
+    if !found {
+        <- []
+    }
+    bt_delete(root, delkey)
+    rn = get_nkeys(root)
+    if rn == [0] {
+        rlf = is_leaf_node(root)
+        if rlf {
+            root = [-1]
+        } else {
+            root = get_child(root, [0])
+        }
+    }
+    <- []
+}
+
+// inorder_rec: recursive inorder traversal
+fn inorder_rec(ni) {
+    if ni == [-1] {
+        <- []
+    }
+    result = []
+    n = get_nkeys(ni)
+    lf = is_leaf_node(ni)
+    i = [0]
+    for {
+        if i >= n { break }
+        if !lf {
+            child = get_child(ni, i)
+            sub = inorder_rec(child)
+            for s_item in sub {
+                result << s_item
+            }
+        }
+        k = get_key(ni, i)
+        result << k
+        i = i + [1]
+    }
+    if !lf {
+        last_child = get_child(ni, n)
+        sub2 = inorder_rec(last_child)
+        for s_item2 in sub2 {
+            result << s_item2
+        }
+    }
+    <- result
+}
+
+// Main: read and process commands
+line, err = <|
+for {
+    if err != [0] { break }
+    parts = split(line, " ")
+    cmd = parts@0
+    if cmd == "ORDER" {
+        tv, terr = to_num(parts@1)
+        if terr == [0] {
+            t_val = tv
+        }
+    } else {
+        if cmd == "INSERT" {
+            bval, bverr = to_num(parts@1)
+            if bverr == [0] {
+                bt_insert(bval)
+            }
+        } else {
+            if cmd == "DELETE" {
+                dval, dverr = to_num(parts@1)
+                if dverr == [0] {
+                    bt_delete_entry(dval)
+                }
+            } else {
+                if cmd == "SEARCH" {
+                    sval, sverr = to_num(parts@1)
+                    if sverr == [0] {
+                        sfound = search_key(root, sval)
+                        if sfound {
+                            |> "TRUE\n"
+                        } else {
+                            |> "FALSE\n"
+                        }
+                    }
+                } else {
+                    if cmd == "INORDER" {
+                        ires = inorder_rec(root)
+                        ilen = #ires
+                        if ilen == [0] {
+                            |> "\n"
+                        } else {
+                            oi = [0]
+                            for {
+                                if oi >= ilen { break }
+                                if oi > [0] {
+                                    |> " "
+                                }
+                                ov = ires$oi
+                                |> fmt_float(ov, [0])
+                                oi = oi + [1]
+                            }
+                            |> "\n"
+                        }
+                    }
+                }
+            }
+        }
+    }
+    line, err = <|
+}

@@ -1,0 +1,364 @@
+// Edmonds' Blossom Algorithm for Maximum Matching in General Graphs
+// Reads from stdin, writes to stdout
+
+// ===================== Global state =====================
+n = [0]
+adj = []
+match_arr = []
+base_arr = []
+par = []
+bm = []
+queue = []
+
+// ===================== Helper functions =====================
+
+// Follow base_arr chain to find the root base of a vertex
+fn find_base(v) {
+    for {
+        bv = base_arr$v
+        if bv == v { <- v }
+        v = bv
+    }
+    <- v
+}
+
+// Find LCA of two vertices in the alternating tree
+// Two-pass: trace a to root marking visited bases, then trace b finding first visited
+fn lca_find(a, b) {
+    used_lca = []
+    il = [0]
+    for {
+        if il >= n { break }
+        used_lca << [0]
+        il = il + [1]
+    }
+    // Pass 1: trace from a to root, mark all bases on the path
+    aa = find_base(a)
+    for {
+        used_lca$aa = [1]
+        m_aa = match_arr$aa
+        if m_aa == -[1] { break }
+        p_m_aa = par$m_aa
+        if p_m_aa == -[1] { break }
+        aa = find_base(p_m_aa)
+    }
+    // Pass 2: trace from b to root, return first visited base
+    bb = find_base(b)
+    for {
+        ubb = used_lca$bb
+        if ubb == [1] { <- bb }
+        m_bb = match_arr$bb
+        if m_bb == -[1] { <- bb }
+        p_m_bb = par$m_bb
+        if p_m_bb == -[1] { <- bb }
+        bb = find_base(p_m_bb)
+    }
+    <- bb
+}
+
+// Mark all vertices on path from v up to lca_base as part of blossom
+// Updates base_arr, parent pointers, and adds newly-outer vertices to queue
+fn mark_path(v, lca_base, child) {
+    for {
+        bv = find_base(v)
+        if bv == lca_base { break }
+        base_arr$bv = lca_base
+        mv = match_arr$bv
+        if mv == -[1] { break }
+        bmv = find_base(mv)
+        base_arr$bmv = lca_base
+        par$v = child
+        child = mv
+        mv_bm = bm$mv
+        if mv_bm != [1] {
+            bm$mv = [1]
+            queue << mv
+        }
+        p_mv = par$mv
+        if p_mv == -[1] { break }
+        v = p_mv
+    }
+    <- []
+}
+
+// Augment matching along path from u back to root via parent chain
+fn augment(u) {
+    cu = u
+    for {
+        if cu == -[1] { break }
+        pu = par$cu
+        if pu == -[1] { break }
+        ppu = match_arr$pu
+        match_arr$pu = cu
+        match_arr$cu = pu
+        cu = ppu
+    }
+    <- []
+}
+
+// BFS from exposed vertex root to find augmenting path
+// bm (blossom_mark): [0]=not in tree, [1]=outer (even), [2]=inner (odd)
+// Returns [1] if augmenting path found, [] otherwise
+fn find_augmenting_path(root) {
+    // Reset per-BFS arrays
+    i_init = [0]
+    for {
+        if i_init >= n { break }
+        par$i_init = -[1]
+        base_arr$i_init = i_init
+        bm$i_init = [0]
+        i_init = i_init + [1]
+    }
+
+    // Start BFS from root (outer vertex)
+    queue = []
+    queue << root
+    bm$root = [1]
+
+    qi = [0]
+    for {
+        qlen = #queue
+        if qi >= qlen { break }
+        v = queue$qi
+        qi = qi + [1]
+
+        v_adj = adj$v
+        ni = [0]
+        nlen = #v_adj
+        for {
+            if ni >= nlen { break }
+            u = v_adj$ni
+            ni = ni + [1]
+
+            bv = find_base(v)
+            bu = find_base(u)
+
+            if bv != bu {
+                u_bm = bm$u
+                if u_bm == [0] {
+                    // u not in tree
+                    m_u = match_arr$u
+                    if m_u == -[1] {
+                        // u is exposed -> augmenting path
+                        par$u = v
+                        augment(u)
+                        <- [1]
+                    } else {
+                        // u is matched -> extend tree
+                        par$u = v
+                        bm$u = [2]
+                        w = match_arr$u
+                        bm$w = [1]
+                        queue << w
+                    }
+                } else {
+                    if u_bm == [1] {
+                        // u is outer -> blossom detected
+                        lca_base = lca_find(v, u)
+                        mark_path(v, lca_base, u)
+                        mark_path(u, lca_base, v)
+                        // Add all vertices in the contracted blossom to queue
+                        iq = [0]
+                        for {
+                            if iq >= n { break }
+                            iq_base = find_base(iq)
+                            if iq_base == lca_base {
+                                if bm$iq != [1] {
+                                    bm$iq = [1]
+                                    queue << iq
+                                }
+                            }
+                            iq = iq + [1]
+                        }
+                    }
+                    // if u_bm == [2] (inner) -> skip
+                }
+            }
+        }
+    }
+    <- []
+}
+
+// Insertion sort for edge pairs [u, v] - lexicographic by u then v
+fn sort_edges(sedges) {
+    ne = #sedges
+    i_s = [1]
+    for {
+        if i_s >= ne { break }
+        key = sedges$i_s
+        j_s = i_s - [1]
+        for {
+            if j_s < [0] { break }
+            ej = sedges$j_s
+            should_shift = []
+            if ej@0 > key@0 {
+                should_shift = [1]
+            } else {
+                if ej@0 == key@0 {
+                    if ej@1 > key@1 {
+                        should_shift = [1]
+                    }
+                }
+            }
+            if should_shift == [1] {
+                jplus = j_s + [1]
+                sedges$jplus = ej
+                j_s = j_s - [1]
+            } else {
+                break
+            }
+        }
+        jplus2 = j_s + [1]
+        sedges$jplus2 = key
+        i_s = i_s + [1]
+    }
+    <- sedges
+}
+
+// ===================== Main program =====================
+
+// Parse input
+line, err = <|
+if err != [0] {
+    |> "0\n"
+    exit([0])
+}
+
+parts = split(line, " ")
+n, nerr = to_num(parts@1)
+if nerr != [0] {
+    |> "0\n"
+    exit([0])
+}
+
+if n == [0] {
+    |> "0\n"
+    exit([0])
+}
+
+// Build adjacency list (nested array of n empty arrays)
+adj = []
+i_adj = [0]
+for {
+    if i_adj >= n { break }
+    adj <<< []
+    i_adj = i_adj + [1]
+}
+
+// Initialize globals
+match_arr = []
+par = []
+base_arr = []
+bm = []
+queue = []
+i_p = [0]
+for {
+    if i_p >= n { break }
+    match_arr << -[1]
+    par << -[1]
+    base_arr << i_p
+    bm << [0]
+    i_p = i_p + [1]
+}
+
+// Read edges
+line2, err2 = <|
+for {
+    if err2 != [0] { break }
+    eparts = split(line2, " ")
+    if eparts@0 == "EDGE" {
+        eu, euerr = to_num(eparts@1)
+        ev, everr = to_num(eparts@2)
+        if euerr == [0] {
+            if everr == [0] {
+                row_u = adj$eu
+                row_u << ev
+                row_v = adj$ev
+                row_v << eu
+            }
+        }
+    }
+    line2, err2 = <|
+}
+
+// Main loop: repeatedly find augmenting paths
+augmented = [1]
+for {
+    if augmented != [1] { break }
+    // Fix stale match pointers: if match[v] != -1 but match[match[v]] != v, then v is exposed
+    ifix = [0]
+    for {
+        if ifix >= n { break }
+        mfix = match_arr$ifix
+        if mfix != -[1] {
+            mmfix = match_arr$mfix
+            if mmfix != ifix {
+                match_arr$ifix = -[1]
+            }
+        }
+        ifix = ifix + [1]
+    }
+    augmented = []
+    iv = [0]
+    for {
+        if iv >= n { break }
+        miv = match_arr$iv
+        if miv == -[1] {
+            result = find_augmenting_path(iv)
+            if result == [1] {
+                augmented = [1]
+            }
+        }
+        iv = iv + [1]
+    }
+}
+
+// Final fix of stale match pointers
+ifix2 = [0]
+for {
+    if ifix2 >= n { break }
+    mfix2 = match_arr$ifix2
+    if mfix2 != -[1] {
+        mmfix2 = match_arr$mfix2
+        if mmfix2 != ifix2 {
+            match_arr$ifix2 = -[1]
+        }
+    }
+    ifix2 = ifix2 + [1]
+}
+
+// Collect matched edges (u < v)
+matched_edges = []
+ic = [0]
+for {
+    if ic >= n { break }
+    mc = match_arr$ic
+    if mc != -[1] {
+        if ic < mc {
+            edge_pair = [ic, mc]
+            matched_edges <<< edge_pair
+        }
+    }
+    ic = ic + [1]
+}
+
+num_matched = #matched_edges
+if num_matched == [0] {
+    |> "0\n"
+    exit([0])
+}
+
+matched_edges = sort_edges(matched_edges)
+
+|> fmt_float(num_matched, [0])
+|> "\n"
+ie = [0]
+for {
+    if ie >= num_matched { break }
+    edge = matched_edges$ie
+    |> fmt_float(edge@0, [0])
+    |> " "
+    |> fmt_float(edge@1, [0])
+    |> "\n"
+    ie = ie + [1]
+}

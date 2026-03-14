@@ -1,0 +1,47 @@
+{
+  "algorithm": "ukkonen_suffix_tree",
+  "description": "Suffix tree queries (SEARCH, COUNT, LRS, LCS) implemented via suffix array and LCP array approach in Sloplang",
+  "steps": [
+    {
+      "step": "Parse input: read BUILD line to extract the string, then read query lines (SEARCH, COUNT, LRS, LCS) until EOF",
+      "done": true
+    },
+    {
+      "step": "Implement string concatenation helper using file write/read since Sloplang has no string concat operator",
+      "done": true
+    },
+    {
+      "step": "Build suffix array: generate all suffix indices, sort them by comparing suffixes character-by-character using to_chars",
+      "done": true
+    },
+    {
+      "step": "Build LCP array: compare adjacent sorted suffixes character-by-character to compute longest common prefix lengths",
+      "done": true
+    },
+    {
+      "step": "Implement SEARCH query: binary search on suffix array to check if pattern exists as a prefix of any suffix",
+      "done": true
+    },
+    {
+      "step": "Implement COUNT query: two binary searches (lower/upper bound) on suffix array to count occurrences including overlapping",
+      "done": true
+    },
+    {
+      "step": "Implement LRS query: scan LCP array for maximum value, extract substring, handle ties by choosing lexicographically smallest",
+      "done": true
+    },
+    {
+      "step": "Implement LCS query: concatenate s1+sentinel+s2, build SA+LCP, find max LCP where adjacent suffixes come from different strings, handle ties lexicographically",
+      "done": true
+    },
+    {
+      "step": "Handle all edge cases: empty string, empty pattern, absent arguments, single character, pattern longer than string, all-same characters",
+      "done": true
+    },
+    {
+      "step": "Review code against Sloplang book -- verify syntax, operators, control flow, and edge cases",
+      "done": true
+    }
+  ],
+  "passes": true
+}

@@ -1,0 +1,508 @@
+// Ukkonen Suffix Tree - implemented via suffix array + LCP array approach
+// Supports: BUILD, SEARCH, COUNT, LRS, LCS
+
+// ============================================================
+// Utility: min of two ints
+// ============================================================
+fn min(a, b) {
+    if a < b { <- a }
+    <- b
+}
+
+// ============================================================
+// Extract substring from chars array as a string (write to file, read back)
+// ============================================================
+fn substr_to_str(chars, start, length) {
+    if length == [0] { <- "" }
+    .> "/tmp/_slop_ust_substr.txt" ""
+    i = [0]
+    for {
+        if i >= length { break }
+        idx = start + i
+        .>> "/tmp/_slop_ust_substr.txt" chars$idx
+        i = i + [1]
+    }
+    r, e = <. "/tmp/_slop_ust_substr.txt"
+    <- r
+}
+
+// ============================================================
+// Compare two suffixes of a char array lexicographically
+// Returns: [-1] if suffix at i < suffix at j, [0] if equal, [1] if greater
+// ============================================================
+fn cmp_suffix(chars, n, i, j) {
+    if i == j { <- [0] }
+    li = n - i
+    lj = n - j
+    ml = min(li, lj)
+    k = [0]
+    for {
+        if k >= ml { break }
+        idx_i = i + k
+        idx_j = j + k
+        ci = chars$idx_i
+        cj = chars$idx_j
+        if ci < cj { <- -[1] }
+        if ci > cj { <- [1] }
+        k = k + [1]
+    }
+    if li < lj { <- -[1] }
+    if li > lj { <- [1] }
+    <- [0]
+}
+
+// ============================================================
+// Build suffix array via insertion sort (stable, works for moderate sizes)
+// ============================================================
+fn build_sa(chars, n) {
+    sa = []
+    i = [0]
+    for {
+        if i >= n { break }
+        sa << i
+        i = i + [1]
+    }
+    // Insertion sort for stability
+    if n <= [1] { <- sa }
+    i = [1]
+    for {
+        if i >= n { break }
+        key = sa$i
+        j = i - [1]
+        for {
+            if j < [0] { break }
+            sj = sa$j
+            c = cmp_suffix(chars, n, sj, key)
+            if c == [1] {
+                jnext = j + [1]
+                sa$jnext = sj
+                j = j - [1]
+            } else {
+                break
+            }
+        }
+        jnext = j + [1]
+        sa$jnext = key
+        i = i + [1]
+    }
+    <- sa
+}
+
+// ============================================================
+// Build LCP array: lcp[i] = longest common prefix of sa[i-1] and sa[i]
+// lcp[0] = [0] by convention
+// ============================================================
+fn build_lcp(chars, n, sa) {
+    lcp = []
+    if n == [0] { <- lcp }
+    lcp << [0]
+    i = [1]
+    for {
+        if i >= n { break }
+        iprev = i - [1]
+        p = sa$iprev
+        q = sa$i
+        lp = n - p
+        lq = n - q
+        ml = min(lp, lq)
+        k = [0]
+        for {
+            if k >= ml { break }
+            idx_p = p + k
+            idx_q = q + k
+            if chars$idx_p != chars$idx_q { break }
+            k = k + [1]
+        }
+        lcp << k
+        i = i + [1]
+    }
+    <- lcp
+}
+
+// ============================================================
+// SEARCH: binary search on suffix array
+// Returns [1] if pattern found, [] if not
+// ============================================================
+fn do_search(chars, n, sa, pat_chars, pn) {
+    if pn == [0] { <- [1] }
+    if n == [0] { <- [] }
+    lo = [0]
+    hi = n - [1]
+    for {
+        if lo > hi { break }
+        mid = (lo + hi) / [2]
+        si = sa$mid
+        sl = n - si
+        ml = min(sl, pn)
+        cmp = [0]
+        k = [0]
+        for {
+            if k >= ml { break }
+            sidx = si + k
+            sc = chars$sidx
+            pc = pat_chars$k
+            if sc < pc {
+                cmp = -[1]
+                break
+            }
+            if sc > pc {
+                cmp = [1]
+                break
+            }
+            k = k + [1]
+        }
+        if cmp == [0] {
+            if sl < pn {
+                cmp = -[1]
+            }
+        }
+        if cmp == [0] { <- [1] }
+        if cmp == -[1] {
+            lo = mid + [1]
+        } else {
+            hi = mid - [1]
+        }
+    }
+    <- []
+}
+
+// ============================================================
+// COUNT: find lower and upper bound via binary search
+// ============================================================
+fn lower_bound(chars, n, sa, pat_chars, pn) {
+    lo = [0]
+    hi = n
+    for {
+        if lo >= hi { break }
+        mid = (lo + hi) / [2]
+        si = sa$mid
+        sl = n - si
+        ml = min(sl, pn)
+        cmp = [0]
+        k = [0]
+        for {
+            if k >= ml { break }
+            sidx = si + k
+            sc = chars$sidx
+            pc = pat_chars$k
+            if sc < pc {
+                cmp = -[1]
+                break
+            }
+            if sc > pc {
+                cmp = [1]
+                break
+            }
+            k = k + [1]
+        }
+        if cmp == [0] {
+            if sl < pn {
+                cmp = -[1]
+            }
+        }
+        if cmp == -[1] {
+            lo = mid + [1]
+        } else {
+            hi = mid
+        }
+    }
+    <- lo
+}
+
+fn upper_bound(chars, n, sa, pat_chars, pn) {
+    lo = [0]
+    hi = n
+    for {
+        if lo >= hi { break }
+        mid = (lo + hi) / [2]
+        si = sa$mid
+        sl = n - si
+        ml = min(sl, pn)
+        cmp = [0]
+        k = [0]
+        for {
+            if k >= ml { break }
+            sidx = si + k
+            sc = chars$sidx
+            pc = pat_chars$k
+            if sc < pc {
+                cmp = -[1]
+                break
+            }
+            if sc > pc {
+                cmp = [1]
+                break
+            }
+            k = k + [1]
+        }
+        if cmp == [0] {
+            if sl < pn {
+                cmp = -[1]
+            }
+        }
+        if cmp == [1] {
+            hi = mid
+        } else {
+            lo = mid + [1]
+        }
+    }
+    <- lo
+}
+
+fn do_count(chars, n, sa, pat_chars, pn) {
+    if pn == [0] { <- n }
+    if n == [0] { <- [0] }
+    lb = lower_bound(chars, n, sa, pat_chars, pn)
+    ub = upper_bound(chars, n, sa, pat_chars, pn)
+    <- ub - lb
+}
+
+// ============================================================
+// LRS: longest repeated substring
+// Scan LCP array for max. Collect all candidates, pick lex smallest.
+// ============================================================
+fn do_lrs(chars, n, sa, lcp) {
+    if n <= [1] { <- "" }
+    ln = #lcp
+    if ln <= [1] { <- "" }
+    // Find max LCP value
+    max_lcp = [0]
+    i = [1]
+    for {
+        if i >= ln { break }
+        v = lcp$i
+        if v > max_lcp {
+            max_lcp = v
+        }
+        i = i + [1]
+    }
+    if max_lcp == [0] { <- "" }
+    // Collect all candidate substrings of that length, pick lex smallest
+    best = ""
+    found = []
+    i = [1]
+    for {
+        if i >= ln { break }
+        v = lcp$i
+        if v == max_lcp {
+            si = sa$i
+            candidate = substr_to_str(chars, si, max_lcp)
+            if found == [] {
+                best = candidate
+                found = [1]
+            } else {
+                if candidate < best {
+                    best = candidate
+                }
+            }
+        }
+        i = i + [1]
+    }
+    <- best
+}
+
+// ============================================================
+// LCS: longest common substring
+// Concatenate s1 + sentinel + s2 into char array, build SA+LCP,
+// then find max LCP where adjacent suffixes come from different strings
+// ============================================================
+fn do_lcs(chars1, n1, s2) {
+    n2c = to_chars(s2)
+    n2 = #n2c
+    if n1 == [0] { <- "" }
+    if n2 == [0] { <- "" }
+
+    // Build combined char array: chars1 + [sentinel] + chars2
+    // Use "\t" (tab) as sentinel - has lower ASCII value than printable chars
+    combined = []
+    i = [0]
+    for {
+        if i >= n1 { break }
+        combined << chars1$i
+        i = i + [1]
+    }
+    combined << "\t"
+    i = [0]
+    for {
+        if i >= n2 { break }
+        combined << n2c$i
+        i = i + [1]
+    }
+    total = #combined
+    c_sa = build_sa(combined, total)
+    c_lcp = build_lcp(combined, total, c_sa)
+
+    // Find max LCP where adjacent suffixes are from different strings
+    // Suffix at position p: s1 if p < n1, sentinel if p == n1, s2 if p > n1
+    max_lcp = [0]
+    best = ""
+    best_found = []
+    ln = #c_lcp
+    i = [1]
+    for {
+        if i >= ln { break }
+        v = c_lcp$i
+        iprev = i - [1]
+        p1 = c_sa$iprev
+        p2 = c_sa$i
+        // Determine which string each belongs to
+        from1a = []
+        if p1 < n1 { from1a = [1] }
+        from1b = []
+        if p2 < n1 { from1b = [1] }
+        from2a = []
+        if p1 > n1 { from2a = [1] }
+        from2b = []
+        if p2 > n1 { from2b = [1] }
+
+        // Check if from different strings (one from s1, one from s2)
+        diff = []
+        if from1a == [1] {
+            if from2b == [1] { diff = [1] }
+        }
+        if from2a == [1] {
+            if from1b == [1] { diff = [1] }
+        }
+
+        if diff == [1] {
+            // Cap LCP so it does not cross string boundary
+            cap = v
+            if from1a == [1] {
+                rem1 = n1 - p1
+                s2off = p2 - n1 - [1]
+                s2rem = n2 - s2off
+                cap = min(cap, min(rem1, s2rem))
+            }
+            if from2a == [1] {
+                s2off = p1 - n1 - [1]
+                s2rem = n2 - s2off
+                rem1 = n1 - p2
+                cap = min(cap, min(rem1, s2rem))
+            }
+            if cap > max_lcp {
+                max_lcp = cap
+                // Extract from whichever starts in s1 for consistent substring
+                // But both should give the same characters (they share the prefix)
+                // Extract from the first one
+                best = substr_to_str(combined, p1, cap)
+                cand2 = substr_to_str(combined, p2, cap)
+                if cand2 < best {
+                    best = cand2
+                }
+                best_found = [1]
+            } else {
+                if cap == max_lcp {
+                    if cap > [0] {
+                        cand = substr_to_str(combined, p1, cap)
+                        cand2 = substr_to_str(combined, p2, cap)
+                        if cand2 < cand {
+                            cand = cand2
+                        }
+                        if best_found == [] {
+                            best = cand
+                            best_found = [1]
+                        } else {
+                            if cand < best {
+                                best = cand
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        i = i + [1]
+    }
+    if max_lcp == [0] { <- "" }
+    <- best
+}
+
+// ============================================================
+// Parse argument from a command line: extract everything after "CMD "
+// ============================================================
+fn parse_arg(line, cmd_with_space) {
+    prefix_chars = to_chars(cmd_with_space)
+    prefix_len = #prefix_chars
+    l_chars = to_chars(line)
+    l_len = #l_chars
+    if l_len > prefix_len {
+        arg = substr_to_str(l_chars, prefix_len, l_len - prefix_len)
+        <- arg
+    }
+    <- ""
+}
+
+// ============================================================
+// MAIN
+// ============================================================
+
+// Read BUILD line
+build_line, berr = <|
+if berr != [0] {
+    exit([0])
+}
+
+// Parse BUILD command
+the_string = parse_arg(build_line, "BUILD ")
+// Handle bare "BUILD" with no argument (line is exactly "BUILD")
+bl_chars = to_chars(build_line)
+bl_len = #bl_chars
+if bl_len <= [6] {
+    the_string = ""
+}
+
+// Convert to char array
+chars = to_chars(the_string)
+n = #chars
+
+// Build suffix array and LCP
+sa = []
+lcp = []
+if n > [0] {
+    sa = build_sa(chars, n)
+    lcp = build_lcp(chars, n, sa)
+}
+
+// Process queries
+line, lerr = <|
+for {
+    if lerr != [0] { break }
+
+    parts = split(line, " ")
+    cmd = parts@0
+
+    if cmd == "SEARCH" {
+        pat = parse_arg(line, "SEARCH ")
+        pc = to_chars(pat)
+        pn = #pc
+        result = do_search(chars, n, sa, pc, pn)
+        if result == [1] {
+            |> "TRUE\n"
+        } else {
+            |> "FALSE\n"
+        }
+    } else {
+        if cmd == "COUNT" {
+            pat = parse_arg(line, "COUNT ")
+            pc = to_chars(pat)
+            pn = #pc
+            result = do_count(chars, n, sa, pc, pn)
+            |> fmt_float(result, [0])
+            |> "\n"
+        } else {
+            if cmd == "LRS" {
+                result = do_lrs(chars, n, sa, lcp)
+                |> result
+                |> "\n"
+            } else {
+                if cmd == "LCS" {
+                    s2 = parse_arg(line, "LCS ")
+                    result = do_lcs(chars, n, s2)
+                    |> result
+                    |> "\n"
+                }
+            }
+        }
+    }
+
+    line, lerr = <|
+}
