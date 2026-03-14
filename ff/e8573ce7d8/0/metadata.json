@@ -1,0 +1,23 @@
+{
+  "cli_version": "0.5.0",
+  "checkpoint_id": "ffe8573ce7d8",
+  "session_id": "c7f47fb7-9855-443e-b2e1-51e7876ef801",
+  "strategy": "manual-commit",
+  "created_at": "2026-03-14T17:42:08.464129143Z",
+  "branch": "sloplang-implementation-with-harness",
+  "checkpoints_count": 1,
+  "files_touched": [],
+  "agent": "Claude Code",
+  "model": "claude-opus-4-6[1m]",
+  "turn_id": "65b9a6f4d5b9",
+  "token_usage": {
+    "input_tokens": 160,
+    "cache_creation_tokens": 101796,
+    "cache_read_tokens": 1185685,
+    "output_tokens": 16016,
+    "api_call_count": 26
+  },
+  "session_metrics": {
+    "turn_count": 4
+  }
+}
