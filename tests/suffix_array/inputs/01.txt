@@ -1,0 +1,3 @@
+BUILD a
+SEARCH a
+COUNT a

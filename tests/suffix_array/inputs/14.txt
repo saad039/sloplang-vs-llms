@@ -1,0 +1,2 @@
+BUILD abcdef
+SEARCH z

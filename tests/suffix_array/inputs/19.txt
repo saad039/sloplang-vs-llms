@@ -1,0 +1,4 @@
+BUILD abcdefghij
+SEARCH abc
+COUNT a
+SEARCH ba

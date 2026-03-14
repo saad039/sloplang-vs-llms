@@ -1,0 +1,4 @@
+BUILD dcba
+SEARCH a
+SEARCH e
+COUNT d
