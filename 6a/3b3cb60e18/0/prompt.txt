@@ -1,0 +1,1 @@
+Update the @CLAUDE.md with this change. While writing and reviewing code, it now has access to the transpiler binary @slop. It must ensure that the code it outputs actually compiles and it acceptable by the transpiler. Rest remains the same.
