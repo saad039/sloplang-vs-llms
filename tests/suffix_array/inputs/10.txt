@@ -1,3 +1,0 @@
-BUILD abcabcabcabc
-SEARCH abcabc
-COUNT abc

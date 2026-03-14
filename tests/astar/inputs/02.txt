@@ -1,6 +1,0 @@
-ROWS 2
-COLS 2
-. .
-. .
-START 0 0
-GOAL 1 1

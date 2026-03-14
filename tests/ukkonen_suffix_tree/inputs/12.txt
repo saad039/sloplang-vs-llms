@@ -1,3 +1,0 @@
-BUILD aaaa
-COUNT aa
-COUNT aaa

@@ -1,4 +1,0 @@
-BUILD ababab
-SEARCH ab
-COUNT ab
-COUNT aba
