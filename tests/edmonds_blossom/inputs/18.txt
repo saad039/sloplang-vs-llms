@@ -1,0 +1,3 @@
+NODES 6
+EDGE 0 1
+EDGE 2 3
