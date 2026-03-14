@@ -1,0 +1,34 @@
+{
+  "cli_version": "0.5.0",
+  "checkpoint_id": "a1b30b952308",
+  "session_id": "c7f47fb7-9855-443e-b2e1-51e7876ef801",
+  "strategy": "manual-commit",
+  "created_at": "2026-03-14T18:58:16.238364313Z",
+  "branch": "master",
+  "checkpoints_count": 4,
+  "files_touched": [
+    "README.md"
+  ],
+  "agent": "Claude Code",
+  "model": "claude-opus-4-6[1m]",
+  "turn_id": "712c8f554d96",
+  "token_usage": {
+    "input_tokens": 222,
+    "cache_creation_tokens": 206426,
+    "cache_read_tokens": 6898528,
+    "output_tokens": 30794,
+    "api_call_count": 70
+  },
+  "session_metrics": {
+    "turn_count": 9
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-03-14T18:58:16.007087764Z",
+    "agent_lines": 5,
+    "human_added": 711,
+    "human_modified": 1,
+    "human_removed": 0,
+    "total_committed": 716,
+    "agent_percentage": 0.6983240223463687
+  }
+}

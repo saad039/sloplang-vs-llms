@@ -1,0 +1,49 @@
+Now the implementation is complete. All of the solutions to algos are present in @solution_with_harness/. Now i want to run the test suite to evaluate them. Tests are present in @tests/. Now i want you to write me a script called results_with_harness.sh that runs all programs and feed them the input and outputs as required by @tasks and @CLAUDE.md. The result outputs must go in a directory called "actual_outputs_with_harness" in the relevant task directory. The script shoud output a file called "results_with_harness.log" in which it should have a section for each program. It first has its name and then status on compilation and then a report on all casees. Add a summary per program and an overall summary in the end of the file as well. The @tests/ directory contains all tests and docs has notes on test specs. Make a plan first
+
+---
+
+Can you update the validator script to access a cli argument for actual_output directory and use the provided value in case it's provided but fallback to actual_outputs in case none is provided. Make sure to add a log for what directory is being used.
+
+---
+
+commit this change now.
+
+---
+
+update the plan
+
+---
+
+yes
+
+---
+
+I've manually ran the script. Now commit all files that were created by this script.
+
+---
+
+Checkout to master. Merge current branch. Create a readme covering the following: brief explanation about the experiment, setup, constraints and results.
+
+---
+
+We did ran two scenarios: One in which no transpiler was present and other (with harness) where the agents had access to transpiler binary. The former's log are in the @results.log and it's produced by @run_tests.sh. Add their comparison too in the readme.
+
+---
+
+FYI: in both scenarios, a FAQ was created that was aimed at giving programs a headstart by answering questions that are helpful for implementation purposes. This is @FAQ.md.
+
+---
+
+In readme, add link to sloplang repo: https://github.com/saad039/sloplang
+
+---
+
+commit
+
+---
+
+The constrints should be renamed to experiment setup and moved below Algorithms and above results. It must explain the setup and scenarios
+
+---
+
+Also add in Scenario 2 that the since the agent had access to slop binary, it was not only able to correct syntax issues, it was able to run the programs on synthetic data that it generated itself to check correctness and fix issues iteratively. You can also go through the claude code sessions logs for this repository to get a more concrete picture of what exactly happened in both scenarios.
