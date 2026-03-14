@@ -3,3 +3,7 @@ Now the implementation is complete. All of the solutions to algos are present in
 ---
 
 Can you update the validator script to access a cli argument for actual_output directory and use the provided value in case it's provided but fallback to actual_outputs in case none is provided. Make sure to add a log for what directory is being used.
+
+---
+
+commit this change now.
