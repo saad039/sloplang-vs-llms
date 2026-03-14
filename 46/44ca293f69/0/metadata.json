@@ -1,0 +1,35 @@
+{
+  "cli_version": "0.5.0",
+  "checkpoint_id": "4644ca293f69",
+  "session_id": "cbf762e5-d435-4f30-a135-85ecc4e37dfb",
+  "strategy": "manual-commit",
+  "created_at": "2026-03-14T14:23:26.142596986Z",
+  "branch": "sloplang-implementations",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "compile.sh"
+  ],
+  "agent": "Claude Code",
+  "turn_id": "6d6cdd12ad6e",
+  "checkpoint_transcript_start": 846,
+  "transcript_lines_at_start": 846,
+  "token_usage": {
+    "input_tokens": 21,
+    "cache_creation_tokens": 4620,
+    "cache_read_tokens": 3543572,
+    "output_tokens": 3952,
+    "api_call_count": 13
+  },
+  "session_metrics": {
+    "turn_count": 16
+  },
+  "initial_attribution": {
+    "calculated_at": "2026-03-14T14:23:25.180186056Z",
+    "agent_lines": 55,
+    "human_added": 145,
+    "human_modified": 1,
+    "human_removed": 0,
+    "total_committed": 201,
+    "agent_percentage": 27.363184079601986
+  }
+}

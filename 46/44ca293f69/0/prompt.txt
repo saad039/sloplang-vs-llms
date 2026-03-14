@@ -1,0 +1,5 @@
+write me a script called compile.sh that has a variable called slop transpiler which points to the slop transpiler binary, compiles all programs in solution and logs their compilation status in a log file. Slop transpiler both transpiles and run a programs so in case the program is expecting stdin, you need to take care to cancel that. If there are any errors from transpilation, they must be logged in the file. Make sure to introduce seperators in the log file so that i can easily see what logs are from what file.
+
+---
+
+Do not redirect anything to stdin. Just run using ./slop algo.slop and see if it compiles successfully and starts reading from the stdin or it throws a compile error.

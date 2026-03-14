@@ -1,0 +1,25 @@
+{
+  "cli_version": "0.5.0",
+  "checkpoint_id": "4644ca293f69",
+  "strategy": "manual-commit",
+  "branch": "sloplang-implementations",
+  "checkpoints_count": 2,
+  "files_touched": [
+    "compile.sh"
+  ],
+  "sessions": [
+    {
+      "metadata": "/46/44ca293f69/0/metadata.json",
+      "transcript": "/46/44ca293f69/0/full.jsonl",
+      "content_hash": "/46/44ca293f69/0/content_hash.txt",
+      "prompt": "/46/44ca293f69/0/prompt.txt"
+    }
+  ],
+  "token_usage": {
+    "input_tokens": 21,
+    "cache_creation_tokens": 4620,
+    "cache_read_tokens": 3543572,
+    "output_tokens": 3952,
+    "api_call_count": 13
+  }
+}
