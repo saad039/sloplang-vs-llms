@@ -1,4 +1,0 @@
-BUILD banana
-SEARCH ana
-COUNT ana
-SEARCH xyz

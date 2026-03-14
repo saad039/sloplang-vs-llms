@@ -1,2 +1,0 @@
-BUILD hello
-LCS hello

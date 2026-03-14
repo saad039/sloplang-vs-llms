@@ -1,2 +1,0 @@
-ORDER 3
-SEARCH 10

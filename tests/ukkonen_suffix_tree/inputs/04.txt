@@ -1,4 +1,0 @@
-BUILD abc
-SEARCH a
-SEARCH d
-LRS

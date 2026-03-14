@@ -1,4 +1,0 @@
-BUILD aaa
-COUNT a
-COUNT aa
-LRS

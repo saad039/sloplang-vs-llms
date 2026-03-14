@@ -1,4 +1,0 @@
-BUILD aabaa
-COUNT a
-COUNT b
-COUNT aa

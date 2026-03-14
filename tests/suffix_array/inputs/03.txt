@@ -1,4 +1,0 @@
-BUILD aaaa
-SEARCH a
-COUNT a
-COUNT aa

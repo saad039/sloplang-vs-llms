@@ -1,4 +1,0 @@
-BUILD aab
-SEARCH ab
-SEARCH aa
-SEARCH aab

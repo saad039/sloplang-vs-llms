@@ -1,2 +1,0 @@
-BUILD abcdef
-LCS xyzabc
