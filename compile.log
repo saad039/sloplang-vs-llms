@@ -1,0 +1,133 @@
+=== Sloplang Compilation Log ===
+Timestamp: Sat Mar 14 07:19:39 PM PKT 2026
+Transpiler: ./slop
+
+================================================================
+  FILE: astar.slop
+================================================================
+  STATUS: OK (compiled successfully)
+
+================================================================
+  FILE: b_tree.slop
+================================================================
+  STATUS: OK (compiled successfully)
+
+================================================================
+  FILE: delaunay.slop
+================================================================
+  STATUS: COMPILE ERROR
+  --- output/errors ---
+build failed: exit status 1
+# sloprun
+./main.go:1176:3: undefined: tmp
+./main.go:1178:7: undefined: tmp
+./main.go:1181:3: undefined: tmp
+./main.go:1183:7: undefined: tmp
+./main.go:1530:3: undefined: base
+./main.go:1531:3: undefined: b1
+./main.go:1531:12: undefined: base
+./main.go:1532:3: undefined: b2
+./main.go:1532:12: undefined: base
+./main.go:1533:27: undefined: base
+./main.go:1533:27: too many errors
+  --- end ---
+
+================================================================
+  FILE: edmonds_blossom.slop
+================================================================
+  STATUS: OK (compiled successfully)
+
+================================================================
+  FILE: red_black_tree.slop
+================================================================
+  STATUS: COMPILE ERROR
+  --- output/errors ---
+build failed: exit status 1
+# sloprun
+./main.go:1150:4: undefined: uncle
+./main.go:1151:4: undefined: uc
+./main.go:1151:19: undefined: uncle
+./main.go:1152:10: undefined: uc
+./main.go:1154:26: undefined: uncle
+./main.go:1318:4: undefined: w
+./main.go:1319:4: undefined: wc
+./main.go:1319:19: undefined: w
+./main.go:1320:10: undefined: wc
+./main.go:1321:26: undefined: w
+./main.go:1321:26: too many errors
+  --- end ---
+
+================================================================
+  FILE: suffix_array.slop
+================================================================
+  STATUS: COMPILE ERROR
+  --- output/errors ---
+build failed: exit status 1
+# sloprun
+./main.go:1417:7: undefined: lb
+./main.go:1420:22: undefined: lb
+  --- end ---
+
+================================================================
+  FILE: tarjan_scc.slop
+================================================================
+  STATUS: COMPILE ERROR
+  --- output/errors ---
+build failed: exit status 1
+# sloprun
+./main.go:1306:5: undefined: v
+./main.go:1309:33: undefined: v
+./main.go:1318:32: undefined: v
+./main.go:1330:26: undefined: v
+./main.go:1336:27: undefined: v
+./main.go:1344:24: undefined: v
+./main.go:1360:72: undefined: v
+./main.go:1382:3: undefined: scc
+./main.go:1383:30: undefined: scc
+./main.go:1408:3: undefined: neighbors
+./main.go:1408:3: too many errors
+  --- end ---
+
+================================================================
+  FILE: ukkonen_suffix_tree.slop
+================================================================
+  STATUS: COMPILE ERROR
+  --- output/errors ---
+build failed: exit status 1
+# sloprun
+./main.go:1166:3: undefined: jnext
+./main.go:1167:20: undefined: jnext
+./main.go:1436:3: undefined: v
+./main.go:1437:9: undefined: v
+./main.go:1558:5: undefined: s2off
+./main.go:1559:5: undefined: s2rem
+./main.go:1559:21: undefined: s2off
+./main.go:1560:5: undefined: rem1
+./main.go:1561:24: undefined: rem1
+./main.go:1561:30: undefined: s2rem
+./main.go:1561:30: too many errors
+  --- end ---
+
+================================================================
+  FILE: union_find.slop
+================================================================
+  STATUS: COMPILE ERROR
+  --- output/errors ---
+build failed: exit status 1
+# sloprun
+./main.go:1189:6: undefined: xstr
+./main.go:1190:6: undefined: ystr
+./main.go:1191:6: undefined: x
+./main.go:1191:9: undefined: xerr
+./main.go:1191:22: undefined: xstr
+./main.go:1192:6: undefined: y
+./main.go:1192:9: undefined: yerr
+./main.go:1192:22: undefined: ystr
+./main.go:1193:6: undefined: parse_ok
+./main.go:1194:13: undefined: xerr
+./main.go:1194:13: too many errors
+  --- end ---
+
+================================================================
+  SUMMARY: 3 passed, 6 failed (out of 9)
+================================================================
