@@ -1,0 +1,7 @@
+BUILD banana
+SEARCH ana
+SEARCH ban
+SEARCH xyz
+COUNT an
+COUNT a
+LRS

@@ -1,0 +1,3 @@
+BUILD abcd
+SEARCH ab
+COUNT a

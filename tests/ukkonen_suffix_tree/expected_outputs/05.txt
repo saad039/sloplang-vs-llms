@@ -1,0 +1,6 @@
+TRUE
+TRUE
+FALSE
+2
+3
+ana
