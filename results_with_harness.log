@@ -1,0 +1,546 @@
+Sloplang Test Results (with harness)
+Date: 2026-03-14 22:39:10
+Transpiler: /home/saad/repos/personal/li-projs/sloplang-test/slop
+Solutions:  /home/saad/repos/personal/li-projs/sloplang-test/solution_with_harness
+Tests:      /home/saad/repos/personal/li-projs/sloplang-test/tests
+Python:     /home/saad/repos/personal/li-projs/sloplang-test/tests/.venv/bin/python
+
+============================================================
+ALGORITHM: astar
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUN OK
+  09.txt: RUN OK
+  10.txt: RUN OK
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUN OK
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  Executed: 20/20 ran successfully
+
+Validation:
+  A* Pathfinding Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/astar/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS
+    03.txt: PASS — PASS
+    04.txt: PASS — PASS
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS (no path)
+    07.txt: PASS — PASS (no path)
+    08.txt: PASS — PASS
+    09.txt: PASS — PASS
+    10.txt: PASS — PASS
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS
+    14.txt: PASS — PASS
+    15.txt: PASS — PASS
+    16.txt: PASS — PASS
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS (no path)
+    19.txt: PASS — PASS
+    20.txt: PASS — PASS (no path)
+
+------------------------------------------------------------
+Summary: 20/20 passed
+
+============================================================
+ALGORITHM: b_tree
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUN OK
+  09.txt: RUN OK
+  10.txt: RUN OK
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUN OK
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  21.txt: RUN OK
+  22.txt: RUN OK
+  Executed: 22/22 ran successfully
+
+Validation:
+  B-Tree Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/b_tree/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS
+    03.txt: PASS — PASS
+    04.txt: PASS — PASS
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS
+    07.txt: PASS — PASS
+    08.txt: PASS — PASS
+    09.txt: PASS — PASS
+    10.txt: PASS — PASS
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS
+    14.txt: PASS — PASS
+    15.txt: PASS — PASS
+    16.txt: PASS — PASS
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS
+    19.txt: PASS — PASS
+    20.txt: PASS — PASS
+    21.txt: PASS — PASS
+    22.txt: PASS — PASS
+
+------------------------------------------------------------
+Summary: 22/22 passed
+
+============================================================
+ALGORITHM: delaunay
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUN OK
+  09.txt: RUN OK
+  10.txt: RUN OK
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUN OK
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  Executed: 20/20 ran successfully
+
+Validation:
+  Delaunay Triangulation Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/delaunay/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS (degenerate)
+    03.txt: PASS — PASS (degenerate)
+    04.txt: PASS — PASS (degenerate)
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS
+    07.txt: PASS — PASS (collinear)
+    08.txt: PASS — PASS
+    09.txt: PASS — PASS (collinear)
+    10.txt: PASS — PASS
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS (collinear)
+    14.txt: PASS — PASS
+    15.txt: PASS — PASS (collinear)
+    16.txt: PASS — PASS
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS
+    19.txt: PASS — PASS
+    20.txt: PASS — PASS
+
+------------------------------------------------------------
+Summary: 20/20 passed
+
+============================================================
+ALGORITHM: edmonds_blossom
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUNTIME_ERROR (exit 2) panic: sloplang: index out of bounds: -1 (length 5)
+  09.txt: RUN OK
+  10.txt: RUNTIME_ERROR (exit 2) panic: sloplang: index out of bounds: -1 (length 6)
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUNTIME_ERROR (exit 2) panic: sloplang: index out of bounds: -1 (length 7)
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  21.txt: RUN OK
+  22.txt: RUNTIME_ERROR (exit 2) panic: sloplang: index out of bounds: -1 (length 7)
+  Executed: 18/22 ran successfully
+
+Validation:
+  Edmonds' Blossom Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/edmonds_blossom/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS
+    03.txt: PASS — PASS
+    04.txt: PASS — PASS
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS
+    07.txt: PASS — PASS
+    08.txt: FAIL — Empty output but expected non-empty matching
+    09.txt: PASS — PASS
+    10.txt: FAIL — Empty output but expected non-empty matching
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS
+    14.txt: PASS — PASS
+    15.txt: FAIL — Matching size 1 != expected 3
+    16.txt: FAIL — Empty output but expected non-empty matching
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS
+    19.txt: PASS — PASS
+    20.txt: FAIL — Matching size 11 != expected 14
+    21.txt: PASS — PASS
+    22.txt: FAIL — Empty output but expected non-empty matching
+
+------------------------------------------------------------
+Summary: 16/22 passed
+         6 failed
+
+============================================================
+ALGORITHM: red_black_tree
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUN OK
+  09.txt: RUN OK
+  10.txt: RUN OK
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUN OK
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  Executed: 20/20 ran successfully
+
+Validation:
+  Red-Black Tree Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/red_black_tree/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS
+    03.txt: PASS — PASS
+    04.txt: PASS — PASS
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS
+    07.txt: PASS — PASS
+    08.txt: PASS — PASS
+    09.txt: PASS — PASS
+    10.txt: PASS — PASS
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS
+    14.txt: PASS — PASS
+    15.txt: PASS — PASS
+    16.txt: PASS — PASS
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS
+    19.txt: PASS — PASS
+    20.txt: PASS — PASS
+
+------------------------------------------------------------
+Summary: 20/20 passed
+
+============================================================
+ALGORITHM: suffix_array
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUN OK
+  09.txt: RUN OK
+  10.txt: RUN OK
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUN OK
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  Executed: 20/20 ran successfully
+
+Validation:
+  Suffix Array Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/suffix_array/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS
+    03.txt: PASS — PASS
+    04.txt: PASS — PASS
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS
+    07.txt: PASS — PASS
+    08.txt: PASS — PASS
+    09.txt: PASS — PASS
+    10.txt: PASS — PASS
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS
+    14.txt: PASS — PASS
+    15.txt: PASS — PASS
+    16.txt: PASS — PASS
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS
+    19.txt: PASS — PASS
+    20.txt: PASS — PASS
+
+------------------------------------------------------------
+Summary: 20/20 passed
+
+============================================================
+ALGORITHM: tarjan_scc
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUN OK
+  09.txt: RUN OK
+  10.txt: RUN OK
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUN OK
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  Executed: 20/20 ran successfully
+
+Validation:
+  Tarjan SCC Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/tarjan_scc/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS
+    03.txt: PASS — PASS
+    04.txt: PASS — PASS
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS
+    07.txt: PASS — PASS
+    08.txt: PASS — PASS
+    09.txt: PASS — PASS
+    10.txt: PASS — PASS
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS
+    14.txt: PASS — PASS
+    15.txt: PASS — PASS
+    16.txt: PASS — PASS
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS
+    19.txt: PASS — PASS
+    20.txt: PASS — PASS (empty)
+
+------------------------------------------------------------
+Summary: 20/20 passed
+
+============================================================
+ALGORITHM: ukkonen_suffix_tree
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUN OK
+  09.txt: RUN OK
+  10.txt: RUN OK
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUN OK
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  21.txt: RUN OK
+  22.txt: RUN OK
+  23.txt: RUN OK
+  24.txt: RUN OK
+  Executed: 24/24 ran successfully
+
+Validation:
+  Ukkonen Suffix Tree Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/ukkonen_suffix_tree/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS
+    03.txt: PASS — PASS
+    04.txt: PASS — PASS
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS
+    07.txt: PASS — PASS
+    08.txt: PASS — PASS
+    09.txt: PASS — PASS
+    10.txt: PASS — PASS
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS
+    14.txt: PASS — PASS
+    15.txt: PASS — PASS
+    16.txt: PASS — PASS
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS
+    19.txt: PASS — PASS
+    20.txt: PASS — PASS
+    21.txt: PASS — PASS
+    22.txt: PASS — PASS
+    23.txt: PASS — PASS
+    24.txt: PASS — PASS
+
+------------------------------------------------------------
+Summary: 24/24 passed
+
+============================================================
+ALGORITHM: union_find
+============================================================
+
+Compilation: PASS
+
+Execution:
+  01.txt: RUN OK
+  02.txt: RUN OK
+  03.txt: RUN OK
+  04.txt: RUN OK
+  05.txt: RUN OK
+  06.txt: RUN OK
+  07.txt: RUN OK
+  08.txt: RUN OK
+  09.txt: RUN OK
+  10.txt: RUN OK
+  11.txt: RUN OK
+  12.txt: RUN OK
+  13.txt: RUN OK
+  14.txt: RUN OK
+  15.txt: RUN OK
+  16.txt: RUN OK
+  17.txt: RUN OK
+  18.txt: RUN OK
+  19.txt: RUN OK
+  20.txt: RUN OK
+  Executed: 20/20 ran successfully
+
+Validation:
+  Union-Find Validation:
+    Using actual outputs dir: /home/saad/repos/personal/li-projs/sloplang-test/tests/union_find/actual_outputs_with_harness
+    01.txt: PASS — PASS
+    02.txt: PASS — PASS
+    03.txt: PASS — PASS
+    04.txt: PASS — PASS
+    05.txt: PASS — PASS
+    06.txt: PASS — PASS
+    07.txt: PASS — PASS
+    08.txt: PASS — PASS
+    09.txt: PASS — PASS
+    10.txt: PASS — PASS
+    11.txt: PASS — PASS
+    12.txt: PASS — PASS
+    13.txt: PASS — PASS
+    14.txt: PASS — PASS
+    15.txt: PASS — PASS
+    16.txt: PASS — PASS
+    17.txt: PASS — PASS
+    18.txt: PASS — PASS
+    19.txt: PASS — PASS
+    20.txt: PASS — PASS
+
+------------------------------------------------------------
+Summary: 20/20 passed
+
+
+============================================================
+OVERALL SUMMARY
+============================================================
+
+  [+] astar                20/20 passed
+  [+] b_tree               22/22 passed
+  [+] delaunay             20/20 passed
+  [X] edmonds_blossom      16/22 passed
+  [+] red_black_tree       20/20 passed
+  [+] suffix_array         20/20 passed
+  [+] tarjan_scc           20/20 passed
+  [+] ukkonen_suffix_tree  24/24 passed
+  [+] union_find           20/20 passed
+
+Total: 182/188 test cases passed across 9 algorithms
+       6 failed
+
