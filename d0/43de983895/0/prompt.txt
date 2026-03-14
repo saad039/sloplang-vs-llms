@@ -1,0 +1,5 @@
+Now we've all of the implementation of algorithims in @solution/. Now, your job is to write a python script called run_tests.sh that points to the solution directory, compiles all programs and only those that pass compilation steps are moved into the next stage. The next stage is about running tests. Tests must be ran as per input and output requirements of all slop programs which are mentioned in @CLAUDE.md. The script shoud output a file called results.log in which it should have a section for each program. It first has its name and then status on compilation and then a report on all casees. Add a summary per program and an overall summary in the end of the file as well. The @tests/ directory contains all tests and docs has notes on test specs. Make a plan first.
+
+---
+
+yes
