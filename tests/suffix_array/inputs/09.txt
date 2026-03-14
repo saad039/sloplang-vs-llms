@@ -1,0 +1,4 @@
+BUILD abacaba
+SEARCH aba
+COUNT aba
+COUNT a

@@ -1,0 +1,2 @@
+BUILD hello
+SEARCH hello

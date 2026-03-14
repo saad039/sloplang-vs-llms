@@ -1,0 +1,5 @@
+ROWS 1
+COLS 1
+.
+START 0 0
+GOAL 0 0

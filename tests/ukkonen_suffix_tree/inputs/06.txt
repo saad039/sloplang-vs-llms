@@ -1,0 +1,4 @@
+BUILD abcabc
+SEARCH abc
+COUNT abc
+LRS

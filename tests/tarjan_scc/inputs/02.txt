@@ -1,0 +1,2 @@
+NODES 1
+EDGE 0 0

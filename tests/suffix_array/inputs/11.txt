@@ -1,0 +1,4 @@
+BUILD aaaaab
+SEARCH ab
+COUNT a
+SEARCH b
